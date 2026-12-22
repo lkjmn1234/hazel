@@ -1,0 +1,370 @@
+{
+  "@@locale": "en",
+  "appTitle": "Hazel",
+  "tabToday": "Today",
+  "tabCalendar": "Calendar",
+  "tabBookings": "Bookings",
+  "tabRoutines": "Routines",
+  "actionCancel": "Cancel",
+  "actionDone": "Done",
+  "actionSave": "Save",
+  "actionAdd": "Add",
+  "actionEdit": "Edit",
+  "actionDelete": "Delete",
+  "actionClose": "Close",
+  "actionOk": "OK",
+  "actionSelect": "Select",
+  "labelToday": "Today",
+  "labelTomorrow": "Tomorrow",
+  "labelAllDay": "All Day",
+  "kindEvent": "Event",
+  "kindMemo": "Memo",
+  "kindRoutine": "Routine",
+  "kindBooking": "Booking",
+  "kindTask": "Task",
+  "badgeProtected": "Protected",
+  "recurrenceNone": "Does not repeat",
+  "recurrenceDaily": "Every day",
+  "recurrenceWeekdays": "Weekdays (Mon–Fri)",
+  "recurrenceWeekly": "Every week",
+  "recurrenceMonthly": "Every month",
+  "reminderNone": "None",
+  "reminderAtTime": "At time of event",
+  "reminderFiveMin": "5 minutes before",
+  "reminderFifteenMin": "15 minutes before",
+  "reminderThirtyMin": "30 minutes before",
+  "reminderOneHour": "1 hour before",
+  "statusConfirmed": "Confirmed",
+  "statusPending": "Pending",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageSystem": "System",
+  "languageEnglish": "English",
+  "languageTraditionalChinese": "繁體中文",
+  "sectionTimeline": "TIMELINE",
+  "sectionMemos": "MEMOS",
+  "addMemoButton": "+ Add Memo",
+  "todayNoMemos": "No memos for {date}. Tap “+ Add Memo” to jot something down.",
+  "@todayNoMemos": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionTasksAndReminders": "TASKS & REMINDERS",
+  "addTaskButton": "+ Add Task",
+  "todayClearTitle": "Clear Schedule",
+  "todayClearSubtitle": "No events, routines, or bookings scheduled for this day.",
+  "todayAddToTimeline": "Add to Timeline",
+  "todayNoTasks": "No tasks due on {date}. Tap “+ Add Task” to capture one.",
+  "@todayNoTasks": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statEvents": "Events",
+  "statMemo": "Memos",
+  "statBookings": "Bookings",
+  "statTasks": "Tasks",
+  "calendarMonth": "Month",
+  "calendarAgenda": "Upcoming Agenda",
+  "filterAll": "All",
+  "filterEvents": "Events",
+  "filterBookings": "Bookings",
+  "filterMemos": "Memos",
+  "filterTasks": "Tasks",
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarEmptyTitle": "Nothing Scheduled",
+  "calendarEmptySubtitle": "Tap the button below to schedule an event, memo, or booking on this day.",
+  "calendarScheduleAction": "Schedule Something",
+  "agendaEmptyTitle": "No Upcoming {filter}",
+  "@agendaEmptyTitle": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaEmptySubtitle": "Nothing matches this filter across the next 14 days.",
+  "bookingsAppointments": "Bookings",
+  "bookingsBookSlot": "Book Slot",
+  "bookingsAvailability": "Availability",
+  "bookingsUpcomingHeader": "UPCOMING ({count})",
+  "@bookingsUpcomingHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsPastHeader": "PAST & ARCHIVED ({count})",
+  "@bookingsPastHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsBookSlotShort": "+ New Booking",
+  "bookingsEmptyTitle": "No Bookings Yet",
+  "bookingsEmptySubtitle": "Enter any appointment, reservation, or meeting and pick a conflict-free time slot.",
+  "bookingsEmptyAction": "Book a Slot",
+  "bookingsNoUpcoming": "No upcoming bookings. Switch to “Book Slot” to add one.",
+  "bookingsStepDetails": "1. BOOKING & DURATION",
+  "bookingsStepChooseDate": "2. CHOOSE DATE",
+  "bookingsStepSlots": "3. AVAILABLE SLOTS ({date})",
+  "@bookingsStepSlots": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsStepOptionalDetails": "4. EXTRA DETAILS (OPTIONAL)",
+  "bookingsSlotsOpen": "{count} open",
+  "@bookingsSlotsOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsSlotsFull": "Full",
+  "bookingsNoSlotsOnDate": "No open slots on {date}. Pick another date or adjust your availability hours & protected blocks.",
+  "@bookingsNoSlotsOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "placeholderBookingTitle": "Booking title (e.g. Dentist, Dinner, Haircut)",
+  "placeholderBookingWith": "Place or person (optional)",
+  "placeholderBookingContact": "Phone, email, or confirmation # (optional)",
+  "placeholderBookingAgenda": "Notes or reminders (optional)",
+  "confirmBookingButton": "Confirm Booking",
+  "bookAtDateTimeButton": "Book {dateTime}",
+  "@bookAtDateTimeButton": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogMissingDetails": "Missing Details",
+  "dialogSelectSlotFirst": "Select an available time slot first.",
+  "dialogEnterBookingTitle": "Enter what you are booking to confirm.",
+  "dialogBookingConfirmed": "Booking Confirmed",
+  "dialogBookingConfirmedBody": "“{title}” is scheduled for {dateTime}.",
+  "@dialogBookingConfirmedBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "actionMarkConfirmed": "Mark Confirmed",
+  "actionMarkCompleted": "Mark Completed",
+  "actionCancelAppointment": "Cancel Booking",
+  "actionDeleteBooking": "Delete Booking",
+  "availabilityWorkingDays": "BOOKABLE DAYS",
+  "availabilityWorkingDaysFooter": "Protected routines and personal events automatically hide conflicting slots inside these hours.",
+  "availabilityStartTime": "Start Time",
+  "availabilityEndTime": "End Time",
+  "availabilityStartOfDay": "Start of Day",
+  "availabilityEndOfDay": "End of Day",
+  "availabilityBuffer": "Buffer Between Bookings",
+  "availabilitySlotInterval": "Slot Interval",
+  "availabilityNoBuffer": "No buffer",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesLong": "{minutes} minutes",
+  "@minutesLong": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesWeeklyBlocks": "Weekly Hours",
+  "routinesActive": "Active Routines",
+  "routinesShielded": "Shielded",
+  "routinesSectionHeader": "RECURRING TIME BLOCKS",
+  "routinesEmptyTitle": "Protect Your Best Hours",
+  "routinesEmptySubtitle": "Create recurring Deep Work blocks and daily routines that appear on Today and shield your availability.",
+  "routinesCreateButton": "Create Time Block",
+  "routinesShieldsBookings": "Shields bookings",
+  "routinesCheckOff": "Check Off",
+  "routinesDone": "Done",
+  "routineNewTitle": "New Time Block",
+  "routineEditTitle": "Edit Routine",
+  "routineDetailsHeader": "ROUTINE DETAILS",
+  "placeholderRoutineTitle": "Title (e.g. Deep Work, Morning Walk)",
+  "routineScheduleHeader": "SCHEDULE & DURATION",
+  "routineStartsAt": "Starts at",
+  "routineProtectionHeader": "BOOKING PROTECTION & COLOR",
+  "routineProtectTitle": "Protect from overlapping bookings",
+  "routineProtectSubtitle": "Prevents open slots from overlapping this block",
+  "routineNotesHeader": "NOTES",
+  "placeholderRoutineNotes": "Ritual checklist or intention...",
+  "routineDeleteButton": "Delete Routine",
+  "categoryMemo": "Memo",
+  "categoryRoutine": "Routine",
+  "categoryWellness": "Wellness",
+  "categoryAdmin": "Admin",
+  "entryNewTitle": "New Schedule",
+  "entryEditTitle": "Edit {kind}",
+  "@entryEditTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "placeholderEventTitle": "Event title",
+  "placeholderMemoTitle": "Memo title",
+  "placeholderMemoBody": "Write your memo, notes, or ideas...",
+  "entryPinToTime": "Pin to a specific time",
+  "placeholderTaskTitle": "Task title",
+  "placeholderLocation": "Location or video link",
+  "entryScheduleHeader": "SCHEDULE",
+  "entryAllDay": "All-day",
+  "entryStarts": "Starts",
+  "entryEnds": "Ends",
+  "entryRepeat": "Repeat",
+  "entryAlert": "Alert",
+  "entryReminderAlert": "Reminder Alert",
+  "entryProtectionHeader": "PROTECTION & STYLE",
+  "entryBlockBookings": "Block overlapping bookings",
+  "entryBlockBookingsSubtitle": "Hides this window from open booking slots",
+  "entryNotesPlaceholder": "Add details, checklist, or meeting agenda...",
+  "entryBookingDetailsHeader": "BOOKING DETAILS",
+  "entryBookingTimeHeader": "BOOKING TIME",
+  "entryBookingColorHeader": "ACCENT COLOR",
+  "errorEnterTitle": "Please enter a title.",
+  "conflictOverlapWarning": "Overlaps with “{title}” ({timeRange})",
+  "@conflictOverlapWarning": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "timeRange": {
+        "type": "String"
+      }
+    }
+  },
+  "detailProtectedLabel": "Protected — blocks overlapping booking slots",
+  "detailMarkNotDone": "Mark as Not Done",
+  "detailComplete": "Complete",
+  "detailCancelSlot": "Cancel Slot",
+  "detailDeleteTitle": "Delete {kind}?",
+  "@detailDeleteTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDeleteMessage": "“{title}” will be removed from your local schedule.",
+  "@detailDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "settingsAppearanceHeader": "APPEARANCE",
+  "settingsLanguageHeader": "LANGUAGE",
+  "settingsDefaultsHeader": "SCHEDULING DEFAULTS",
+  "settingsDefaultAlert": "Default Alert",
+  "settingsDefaultAlertTitle": "Default Alert Reminder",
+  "settingsBookingHours": "Booking Hours",
+  "settingsDaysPerWeek": "{days}d/wk",
+  "@settingsDaysPerWeek": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsHoursBuffer": "{hours} · {buffer}m buffer",
+  "@settingsHoursBuffer": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "buffer": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsStorageHeader": "LOCAL STORAGE",
+  "settingsStorageFooter": "All events, bookings, and routines are stored locally on your device for instant offline access.",
+  "settingsOfflineMode": "Offline-First Mode",
+  "settingsReloadSample": "Reload Sample Schedule",
+  "settingsClearAll": "Clear All Schedule Data",
+  "dialogLoadSampleTitle": "Load Sample Schedule?",
+  "dialogLoadSampleBody": "This replaces your current local events, bookings, and routines with Hazel’s demo dataset.",
+  "dialogLoadSampleAction": "Load Sample",
+  "dialogClearAllTitle": "Clear All Schedule Data?",
+  "dialogClearAllBody": "Removes all local events, tasks, bookings, and routines. Your availability hours will be kept.",
+  "dialogClearAllAction": "Clear All",
+  "subtitleBooking": "Booking",
+  "subtitleRecurringRoutine": "Recurring routine",
+  "clearDayButton": "Clear Day",
+  "clearWeekButton": "Clear Week",
+  "restoreButton": "Restore",
+  "clearedDayBanner": "Cleared {date}",
+  "@clearedDayBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clearedWeekBanner": "Cleared week of {date}",
+  "@clearedWeekBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clearedAllBanner": "Cleared all schedule data",
+  "settingsRestoreCleared": "Restore Last Cleared Schedule",
+  "routineFrequencyWeekly": "Weekly",
+  "routineFrequencyMonthly": "Monthly",
+  "routineMonthlyPrefix": "Monthly",
+  "routineMonthlySelected": "Selected days: {days}",
+  "@routineMonthlySelected": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "todayTimedTasksNote": "Timed tasks appear in the timeline above. Tap “+ Add Task” to add an untimed task."
+}

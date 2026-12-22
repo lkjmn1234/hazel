@@ -1,0 +1,48 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies & generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Run static analysis & tests
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build iOS release app (unsigned)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Runner.app into unsigned IPA
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r Hazel-unsigned.ipa Payload
+
+      - name: Upload Hazel-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hazel-unsigned-ipa
+          path: build/ios/ipa/Hazel-unsigned.ipa
+          retention-days: 30
