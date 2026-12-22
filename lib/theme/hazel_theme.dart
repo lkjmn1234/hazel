@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// App-wide appearance preference.
 enum HazelThemeMode {
@@ -49,25 +50,27 @@ class HazelTheme {
   static const Color brandAccent = Color(0xFFE84384);
   static const Color brandAccentDark = Color(0xFFFF5C9E);
 
-  static CupertinoThemeData lightTheme() {
-    return const CupertinoThemeData(
-      brightness: Brightness.light,
-      primaryColor: brandAccent,
-      primaryContrastingColor: CupertinoColors.white,
-      barBackgroundColor: Color(0xF0F9F9FB),
-      scaffoldBackgroundColor: CupertinoColors.systemGroupedBackground,
-    );
-  }
+  static const CupertinoThemeData _lightTheme = CupertinoThemeData(
+    brightness: Brightness.light,
+    primaryColor: brandAccent,
+    primaryContrastingColor: CupertinoColors.white,
+    // Opaque bar on Web skips expensive per-frame BackdropFilter blur passes
+    // while keeping native iOS translucency on mobile.
+    barBackgroundColor: kIsWeb ? Color(0xFFF9F9FB) : Color(0xF0F9F9FB),
+    scaffoldBackgroundColor: CupertinoColors.systemGroupedBackground,
+  );
 
-  static CupertinoThemeData darkTheme() {
-    return const CupertinoThemeData(
-      brightness: Brightness.dark,
-      primaryColor: brandAccentDark,
-      primaryContrastingColor: CupertinoColors.white,
-      barBackgroundColor: Color(0xF01C1C1E),
-      scaffoldBackgroundColor: CupertinoColors.black,
-    );
-  }
+  static const CupertinoThemeData _darkTheme = CupertinoThemeData(
+    brightness: Brightness.dark,
+    primaryColor: brandAccentDark,
+    primaryContrastingColor: CupertinoColors.white,
+    barBackgroundColor: kIsWeb ? Color(0xFF1C1C1E) : Color(0xF01C1C1E),
+    scaffoldBackgroundColor: CupertinoColors.black,
+  );
+
+  static CupertinoThemeData lightTheme() => _lightTheme;
+
+  static CupertinoThemeData darkTheme() => _darkTheme;
 
   static bool isDark(BuildContext context) =>
       CupertinoTheme.brightnessOf(context) == Brightness.dark;

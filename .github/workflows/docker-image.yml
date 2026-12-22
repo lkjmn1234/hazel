@@ -66,7 +66,11 @@ jobs:
             if curl -fsS http://127.0.0.1:8080/healthz; then break; fi
             sleep 1
           done
-          curl -fsS http://127.0.0.1:8080/ | grep -qi "<html"
-          curl -fsS -o /dev/null http://127.0.0.1:8080/main.dart.js
-          curl -fsS -o /dev/null http://127.0.0.1:8080/canvaskit/canvaskit.wasm
+          curl -fsS http://127.0.0.1:8080/ | grep -qi "hazel-splash"
+          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.wasm | tee /dev/stderr | grep -qi "content-type: application/wasm"
+          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.wasm | grep -qi "content-encoding: gzip"
+          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.mjs | tee /dev/stderr | grep -qi "javascript"
+          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/canvaskit/skwasm.wasm | tee /dev/stderr | grep -qi "content-encoding: gzip"
+          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/canvaskit/skwasm.wasm | grep -qi "immutable"
+          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.js | grep -qi "content-encoding: gzip"
           docker rm -f hazel-smoke

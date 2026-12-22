@@ -34,19 +34,39 @@ class ScheduleController extends ChangeNotifier {
   ReminderLead _defaultReminder = ReminderLead.fifteenMin;
   ScheduleBackup? _lastClearBackup;
 
+  final Map<String, List<TimelineEntry>> _entriesCache =
+      <String, List<TimelineEntry>>{};
+  final Map<String, DaySummary> _summaryCache = <String, DaySummary>{};
+  final Map<String, List<TimeSlot>> _slotsCache = <String, List<TimeSlot>>{};
+  Map<String, ScheduleCalendar> _calendarMap = <String, ScheduleCalendar>{};
+  Set<String> _visibleCalendarIdsCache = <String>{};
+
+  void _invalidateCaches() {
+    _entriesCache.clear();
+    _summaryCache.clear();
+    _slotsCache.clear();
+    _calendarMap = {for (final c in _calendars) c.id: c};
+    _visibleCalendarIdsCache = _calendars
+        .where((c) => c.isVisible)
+        .map((c) => c.id)
+        .toSet();
+  }
+
+  void _notifyDataChanged() {
+    _invalidateCaches();
+    notifyListeners();
+  }
+
   DateTime get selectedDate => _selectedDate;
   List<ScheduleItem> get items => List.unmodifiable(_items);
   List<Booking> get bookings => List.unmodifiable(_bookings);
   List<RoutineBlock> get routines => List.unmodifiable(_routines);
   List<ScheduleCalendar> get calendars => List.unmodifiable(_calendars);
-  Set<String> get visibleCalendarIds => _calendars
-      .where((c) => c.isVisible)
-      .map((c) => c.id)
-      .toSet();
+  Set<String> get visibleCalendarIds => _visibleCalendarIdsCache;
   bool get allCalendarsVisible =>
-      _calendars.isNotEmpty && _calendars.every((c) => c.isVisible);
-  int get visibleCalendarsCount =>
-      _calendars.where((c) => c.isVisible).length;
+      _calendars.isNotEmpty &&
+      _visibleCalendarIdsCache.length == _calendars.length;
+  int get visibleCalendarsCount => _visibleCalendarIdsCache.length;
   String get defaultCalendarId {
     final visible = _calendars.where((c) => c.isVisible);
     if (visible.isNotEmpty) return visible.first.id;
@@ -55,12 +75,11 @@ class ScheduleController extends ChangeNotifier {
   }
 
   ScheduleCalendar calendarById(String id) {
-    return _calendars.firstWhere(
-      (c) => c.id == id,
-      orElse: () => _calendars.isNotEmpty
-          ? _calendars.first
-          : ScheduleCalendar.defaults().first,
-    );
+    final found = _calendarMap[id];
+    if (found != null) return found;
+    return _calendars.isNotEmpty
+        ? _calendars.first
+        : ScheduleCalendar.defaults().first;
   }
 
   int entryCountForCalendar(String calendarId) {
@@ -97,6 +116,7 @@ class ScheduleController extends ChangeNotifier {
     _localeMode = snapshot.localeMode;
     _defaultReminder = snapshot.defaultReminder;
     _lastClearBackup = snapshot.lastClearBackup;
+    _invalidateCaches();
     if (existing == null) {
       unawaited(_persist());
     }
@@ -135,13 +155,20 @@ class ScheduleController extends ChangeNotifier {
     bool includeCancelledBookings = false,
     bool respectCalendarVisibility = true,
   }) {
-    return ScheduleEngine.entriesForDate(
-      day: day,
-      items: _items,
-      bookings: _bookings,
-      routines: _routines,
-      includeCancelledBookings: includeCancelledBookings,
-      visibleCalendarIds: respectCalendarVisibility ? visibleCalendarIds : null,
+    final cacheKey =
+        '${ScheduleEngine.dateKey(day)}|${includeCancelledBookings ? 1 : 0}|${respectCalendarVisibility ? 1 : 0}';
+    return _entriesCache.putIfAbsent(
+      cacheKey,
+      () => ScheduleEngine.entriesForDate(
+        day: day,
+        items: _items,
+        bookings: _bookings,
+        routines: _routines,
+        includeCancelledBookings: includeCancelledBookings,
+        visibleCalendarIds: respectCalendarVisibility
+            ? _visibleCalendarIdsCache
+            : null,
+      ),
     );
   }
 
@@ -149,13 +176,43 @@ class ScheduleController extends ChangeNotifier {
     DateTime day, {
     bool respectCalendarVisibility = true,
   }) {
-    return ScheduleEngine.summarizeDay(
-      day: day,
-      items: _items,
-      bookings: _bookings,
-      routines: _routines,
-      visibleCalendarIds: respectCalendarVisibility ? visibleCalendarIds : null,
-    );
+    final cacheKey =
+        '${ScheduleEngine.dateKey(day)}|${respectCalendarVisibility ? 1 : 0}';
+    return _summaryCache.putIfAbsent(cacheKey, () {
+      final entries = entriesForDate(
+        day,
+        respectCalendarVisibility: respectCalendarVisibility,
+      );
+      var memosCount = 0;
+      var tasksTotal = 0;
+      var tasksCompleted = 0;
+      var activeBookingsCount = 0;
+      var eventsCount = 0;
+      for (final entry in entries) {
+        switch (entry.source) {
+          case TimelineEntrySource.memo:
+            memosCount++;
+          case TimelineEntrySource.routine:
+            break;
+          case TimelineEntrySource.task:
+            tasksTotal++;
+            if (entry.isCompleted) tasksCompleted++;
+          case TimelineEntrySource.booking:
+            if (entry.booking?.status != BookingStatus.cancelled) {
+              activeBookingsCount++;
+            }
+          case TimelineEntrySource.event:
+            eventsCount++;
+        }
+      }
+      return DaySummary(
+        memosCount: memosCount,
+        tasksTotal: tasksTotal,
+        tasksCompleted: tasksCompleted,
+        activeBookingsCount: activeBookingsCount,
+        eventsCount: eventsCount,
+      );
+    });
   }
 
   List<TimelineEntry> findConflicts({
@@ -178,14 +235,33 @@ class ScheduleController extends ChangeNotifier {
     required int durationMinutes,
     DateTime? nowOverride,
   }) {
-    return ScheduleEngine.computeAvailableSlots(
-      day: day,
-      durationMinutes: durationMinutes,
-      availability: _availability,
-      items: _items,
-      bookings: _bookings,
-      routines: _routines,
-      nowOverride: nowOverride,
+    if (nowOverride != null) {
+      return ScheduleEngine.computeAvailableSlots(
+        day: day,
+        durationMinutes: durationMinutes,
+        availability: _availability,
+        items: _items,
+        bookings: _bookings,
+        routines: _routines,
+        nowOverride: nowOverride,
+      );
+    }
+    final now = DateTime.now();
+    final dayKey = ScheduleEngine.dateKey(day);
+    final isToday = ScheduleEngine.isSameDay(day, now);
+    final timeBucket = isToday ? '${now.hour}:${now.minute}' : 'any';
+    final cacheKey = '$dayKey|$durationMinutes|$timeBucket';
+    return _slotsCache.putIfAbsent(
+      cacheKey,
+      () => ScheduleEngine.computeAvailableSlots(
+        day: day,
+        durationMinutes: durationMinutes,
+        availability: _availability,
+        items: _items,
+        bookings: _bookings,
+        routines: _routines,
+        nowOverride: now,
+      ),
     );
   }
 
@@ -206,7 +282,7 @@ class ScheduleController extends ChangeNotifier {
     _calendars[index] = _calendars[index].copyWith(
       isVisible: !_calendars[index].isVisible,
     );
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -214,13 +290,13 @@ class ScheduleController extends ChangeNotifier {
     _calendars = _calendars
         .map((c) => c.copyWith(isVisible: c.id == calendarId))
         .toList();
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
   Future<void> showAllCalendars() async {
     _calendars = _calendars.map((c) => c.copyWith(isVisible: true)).toList();
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -234,7 +310,7 @@ class ScheduleController extends ChangeNotifier {
     } else {
       _calendars.add(normalized);
     }
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
     return normalized;
   }
@@ -268,7 +344,7 @@ class ScheduleController extends ChangeNotifier {
         )
         .toList();
 
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
     return true;
   }
@@ -287,14 +363,14 @@ class ScheduleController extends ChangeNotifier {
     } else {
       _items.add(normalized);
     }
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
     return normalized;
   }
 
   Future<void> deleteItem(String id) async {
     _items.removeWhere((e) => e.id == id);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -309,7 +385,7 @@ class ScheduleController extends ChangeNotifier {
       updatedKeys.add(dateKey);
     }
     _items[index] = item.copyWith(completedDateKeys: updatedKeys);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -341,7 +417,7 @@ class ScheduleController extends ChangeNotifier {
       calendarId: calendarId ?? defaultCalendarId,
     );
     _bookings.add(booking);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
     return booking;
   }
@@ -356,7 +432,7 @@ class ScheduleController extends ChangeNotifier {
     } else {
       _bookings.add(normalized);
     }
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -364,19 +440,19 @@ class ScheduleController extends ChangeNotifier {
     final index = _bookings.indexWhere((b) => b.id == bookingId);
     if (index < 0) return;
     _bookings[index] = _bookings[index].copyWith(status: status);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
   Future<void> deleteBooking(String bookingId) async {
     _bookings.removeWhere((b) => b.id == bookingId);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
   Future<void> updateAvailability(AvailabilitySettings settings) async {
     _availability = settings;
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -394,13 +470,13 @@ class ScheduleController extends ChangeNotifier {
     } else {
       _routines.add(normalized);
     }
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
   Future<void> deleteRoutine(String routineId) async {
     _routines.removeWhere((r) => r.id == routineId);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -408,7 +484,7 @@ class ScheduleController extends ChangeNotifier {
     final index = _routines.indexWhere((r) => r.id == routineId);
     if (index < 0) return;
     _routines[index] = _routines[index].copyWith(isEnabled: enabled);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -423,7 +499,7 @@ class ScheduleController extends ChangeNotifier {
       updated.add(dateKey);
     }
     _routines[index] = routine.copyWith(completedDateKeys: updated);
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -555,7 +631,7 @@ class ScheduleController extends ChangeNotifier {
       return routine.copyWith(excludedDateKeys: mergedExcluded);
     }).toList();
 
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
     return true;
   }
@@ -568,7 +644,7 @@ class ScheduleController extends ChangeNotifier {
     _bookings = List<Booking>.from(backup.bookings);
     _routines = List<RoutineBlock>.from(backup.routines);
     _lastClearBackup = null;
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
     return true;
   }
@@ -590,7 +666,7 @@ class ScheduleController extends ChangeNotifier {
     _calendars = List<ScheduleCalendar>.from(sample.calendars);
     _availability = sample.availability;
     _lastClearBackup = null;
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 
@@ -599,7 +675,7 @@ class ScheduleController extends ChangeNotifier {
     _items = <ScheduleItem>[];
     _bookings = <Booking>[];
     _routines = <RoutineBlock>[];
-    notifyListeners();
+    _notifyDataChanged();
     await _persist();
   }
 }

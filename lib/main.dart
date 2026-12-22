@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
+import 'l10n/l10n_helpers.dart';
 import 'screens/home_shell.dart';
 import 'services/local_storage_service.dart';
 import 'state/schedule_controller.dart';
@@ -18,7 +19,10 @@ Future<void> main() async {
 }
 
 /// Native iOS (Cupertino) root application widget for Hazel.
-class HazelApp extends StatelessWidget {
+///
+/// Only rebuilds [CupertinoApp] when theme or locale actually changes, avoiding
+/// cascading root rebuilds on date selection, filter toggles, or item edits.
+class HazelApp extends StatefulWidget {
   const HazelApp({
     super.key,
     required this.controller,
@@ -27,32 +31,74 @@ class HazelApp extends StatelessWidget {
   final ScheduleController controller;
 
   @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) {
-        final platformBrightness =
-            WidgetsBinding.instance.platformDispatcher.platformBrightness;
-        final resolvedBrightness = switch (controller.themeMode) {
-          HazelThemeMode.system => platformBrightness,
-          HazelThemeMode.light => Brightness.light,
-          HazelThemeMode.dark => Brightness.dark,
-        };
-        final theme = resolvedBrightness == Brightness.dark
-            ? HazelTheme.darkTheme()
-            : HazelTheme.lightTheme();
+  State<HazelApp> createState() => _HazelAppState();
+}
 
-        return CupertinoApp(
-          title: 'Hazel',
-          debugShowCheckedModeBanner: false,
-          theme: theme,
-          locale: controller.localeMode.locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          scrollBehavior: const _HazelScrollBehavior(),
-          home: HomeShell(controller: controller),
-        );
-      },
+class _HazelAppState extends State<HazelApp> {
+  late HazelThemeMode _themeMode;
+  late HazelLocaleMode _localeMode;
+  late Widget _homeShell;
+
+  @override
+  void initState() {
+    super.initState();
+    _themeMode = widget.controller.themeMode;
+    _localeMode = widget.controller.localeMode;
+    _homeShell = HomeShell(controller: widget.controller);
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant HazelApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      _themeMode = widget.controller.themeMode;
+      _localeMode = widget.controller.localeMode;
+      _homeShell = HomeShell(controller: widget.controller);
+      widget.controller.addListener(_onControllerChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    final nextTheme = widget.controller.themeMode;
+    final nextLocale = widget.controller.localeMode;
+    if (nextTheme != _themeMode || nextLocale != _localeMode) {
+      setState(() {
+        _themeMode = nextTheme;
+        _localeMode = nextLocale;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final platformBrightness =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    final resolvedBrightness = switch (_themeMode) {
+      HazelThemeMode.system => platformBrightness,
+      HazelThemeMode.light => Brightness.light,
+      HazelThemeMode.dark => Brightness.dark,
+    };
+    final theme = resolvedBrightness == Brightness.dark
+        ? HazelTheme.darkTheme()
+        : HazelTheme.lightTheme();
+
+    return CupertinoApp(
+      title: 'Hazel',
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      locale: _localeMode.locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      scrollBehavior: const _HazelScrollBehavior(),
+      home: _homeShell,
     );
   }
 }

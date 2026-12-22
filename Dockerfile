@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1.7
 #
-# Hazel — production Docker image (Flutter Web + nginx).
+# Hazel — production Docker image (Flutter Web Wasm/Skwasm + JS fallback + nginx).
 #
-# Stage 1 compiles the Flutter web app on the *build* host's native platform
-# (output is platform-independent JS/Wasm), so multi-arch builds stay fast.
-# Stage 2 serves the static bundle with a tiny nginx image for amd64 / arm64
-# EC2 instances (t3/t3a/m5 or Graviton t4g/m7g).
+# Stage 1 compiles the Flutter web app with `--wasm` (Skwasm + WasmGC for fast
+# load and runtime, with automatic JS/CanvasKit fallback for older browsers),
+# strips unused debug symbols, and pre-compresses all static assets with
+# `gzip -9` so nginx serves them with zero runtime CPU overhead.
+# Stage 2 serves the static bundle on a tiny nginx image for amd64 / arm64 EC2.
 
 ARG FLUTTER_VERSION=3.50.4
 
@@ -22,7 +23,7 @@ ENV PATH="${FLUTTER_HOME}/bin:${FLUTTER_HOME}/bin/cache/dart-sdk/bin:${PATH}"
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl git unzip xz-utils zip \
+      ca-certificates curl git gzip unzip xz-utils zip \
  && rm -rf /var/lib/apt/lists/*
 
 RUN git clone --depth 1 --branch "${FLUTTER_VERSION}" \
@@ -41,7 +42,15 @@ RUN flutter pub get
 
 COPY . .
 RUN flutter gen-l10n \
- && flutter build web --release --no-web-resources-cdn
+ && flutter build web --release --wasm --no-web-resources-cdn \
+ # Strip browser-unused debug symbol and source map files (~8.5 MB).
+ && find build/web -type f \( -name '*.symbols' -o -name '*.map' \) -delete \
+ # Pre-compress compressible static assets at max level so EC2 spends 0 CPU gzipping.
+ && find build/web -type f \( \
+      -name '*.wasm' -o -name '*.js' -o -name '*.mjs' -o -name '*.html' \
+      -o -name '*.css' -o -name '*.json' -o -name '*.svg' -o -name '*.ttf' \
+      -o -name '*.otf' \
+    \) -size +1024c -exec gzip -9 -k {} +
 
 ############################
 # Stage 2 — nginx static server
@@ -49,7 +58,7 @@ RUN flutter gen-l10n \
 FROM nginx:1.27-alpine AS runtime
 
 LABEL org.opencontainers.image.title="Hazel" \
-      org.opencontainers.image.description="Hazel offline-first scheduling app (Flutter Web) served by nginx" \
+      org.opencontainers.image.description="Hazel offline-first scheduling app (Flutter Web Wasm + nginx)" \
       org.opencontainers.image.source="https://github.com/lkjmn1234/hazel"
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf

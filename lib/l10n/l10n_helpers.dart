@@ -122,6 +122,30 @@ class HazelDateFormat {
     '週日',
   ];
 
+  static final DateFormat _enMonthYear = DateFormat('MMMM yyyy', 'en_US');
+  static final DateFormat _enNavDayTitle = DateFormat('EEE, MMM d', 'en_US');
+  static final DateFormat _enFullDayHeading = DateFormat(
+    'EEEE, MMM d',
+    'en_US',
+  );
+  static final DateFormat _enFullDateWithYear = DateFormat(
+    'EEEE, MMM d, yyyy',
+    'en_US',
+  );
+  static final DateFormat _enShortMonthDay = DateFormat('MMM d', 'en_US');
+  static final DateFormat _enShortDateWithYear = DateFormat(
+    'MMM d, yyyy',
+    'en_US',
+  );
+  static final DateFormat _enShortDateTime = DateFormat(
+    'MMM d, h:mm a',
+    'en_US',
+  );
+  static final DateFormat _enBookingDateTime = DateFormat(
+    'EEE, MMM d · h:mm a',
+    'en_US',
+  );
+
   static List<String> weekdayInitials(BuildContext context) =>
       context.isZh ? _zhInitials : _enInitials;
 
@@ -136,31 +160,31 @@ class HazelDateFormat {
 
   static String monthYear(BuildContext context, DateTime date) => context.isZh
       ? '${date.year}年${date.month}月'
-      : DateFormat('MMMM yyyy', 'en_US').format(date);
+      : _enMonthYear.format(date);
 
   static String navDayTitle(BuildContext context, DateTime date) => context.isZh
       ? '${date.month}月${date.day}日 ${weekdayShort(context, date.weekday)}'
-      : DateFormat('EEE, MMM d', 'en_US').format(date);
+      : _enNavDayTitle.format(date);
 
   static String fullDayHeading(BuildContext context, DateTime date) =>
       context.isZh
       ? '${date.month}月${date.day}日 ${weekdayShort(context, date.weekday)}'
-      : DateFormat('EEEE, MMM d', 'en_US').format(date);
+      : _enFullDayHeading.format(date);
 
   static String fullDateWithYear(BuildContext context, DateTime date) =>
       context.isZh
       ? '${date.year}年${date.month}月${date.day}日 ${weekdayShort(context, date.weekday)}'
-      : DateFormat('EEEE, MMM d, yyyy', 'en_US').format(date);
+      : _enFullDateWithYear.format(date);
 
   static String shortMonthDay(BuildContext context, DateTime date) =>
       context.isZh
       ? '${date.month}月${date.day}日'
-      : DateFormat('MMM d', 'en_US').format(date);
+      : _enShortMonthDay.format(date);
 
   static String shortDateWithYear(BuildContext context, DateTime date) =>
       context.isZh
       ? '${date.year}年${date.month}月${date.day}日'
-      : DateFormat('MMM d, yyyy', 'en_US').format(date);
+      : _enShortDateWithYear.format(date);
 
   static String time(BuildContext context, DateTime date) {
     final h24 = date.hour;
@@ -183,12 +207,12 @@ class HazelDateFormat {
   static String shortDateTime(BuildContext context, DateTime date) =>
       context.isZh
       ? '${date.month}月${date.day}日 ${time(context, date)}'
-      : DateFormat('MMM d, h:mm a', 'en_US').format(date);
+      : _enShortDateTime.format(date);
 
   static String bookingDateTime(BuildContext context, DateTime date) =>
       context.isZh
       ? '${date.month}月${date.day}日 ${weekdayShort(context, date.weekday)} · ${time(context, date)}'
-      : DateFormat('EEE, MMM d · h:mm a', 'en_US').format(date);
+      : _enBookingDateTime.format(date);
 
   static String duration(BuildContext context, int minutes) {
     if (!context.isZh) return ScheduleEngine.formatDuration(minutes);
