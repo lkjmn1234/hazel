@@ -61,10 +61,14 @@ LABEL org.opencontainers.image.title="Hazel" \
       org.opencontainers.image.description="Hazel offline-first scheduling app (Flutter Web Wasm + nginx)" \
       org.opencontainers.image.source="https://github.com/lkjmn1234/hazel"
 
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+# Default to port 80 (EC2), while automatically honoring Render's $PORT (10000).
+ENV PORT=80 \
+    NGINX_ENVSUBST_FILTER=^PORT$
+
+COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/build/web /usr/share/nginx/html
 
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
+  CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/healthz" || exit 1

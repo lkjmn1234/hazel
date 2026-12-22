@@ -87,3 +87,16 @@ jobs:
           check_hdr "/canvaskit/skwasm.wasm" "content-encoding: gzip"
           check_hdr "/canvaskit/skwasm.wasm" "immutable"
           check_hdr "/main.dart.js" "content-encoding: gzip"
+
+          # Also verify dynamic PORT (Render uses PORT=10000).
+          docker run -d --name hazel-render-smoke -e PORT=10000 -p 10000:10000 "$IMAGE"
+          trap 'docker rm -f hazel-smoke hazel-render-smoke >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:10000/healthz; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:10000/ | grep -qi "hazel-splash"
+
+      - name: Trigger Render redeploy (optional)
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"

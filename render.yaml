@@ -1,0 +1,14 @@
+# Render Blueprint — deploys Hazel from the pre-built GHCR Docker image
+# (avoids compiling Flutter on Render's free-tier RAM limits and deploys in ~15s).
+services:
+  - type: web
+    name: hazel
+    runtime: image
+    image:
+      url: ghcr.io/lkjmn1234/hazel:latest
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "10000"
