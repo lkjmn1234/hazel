@@ -1,14 +1,42 @@
-# Render Blueprint — deploys Hazel from the pre-built GHCR Docker image
-# (avoids compiling Flutter on Render's free-tier RAM limits and deploys in ~15s).
+# Render Blueprint — deploys Hazel as a 100% free, always-on Static Site
+# from the pre-built `web-dist` branch (published automatically by GitHub Actions).
+# Zero cold starts, global CDN + HTTPS + Brotli, and multi-threaded Skwasm headers.
 services:
   - type: web
     name: hazel
-    runtime: image
-    image:
-      url: ghcr.io/lkjmn1234/hazel:latest
-    plan: free
-    region: singapore
-    healthCheckPath: /healthz
-    envVars:
-      - key: PORT
-        value: "10000"
+    runtime: static
+    branch: web-dist
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: credentialless
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /canvaskit/*
+        name: Cache-Control
+        value: public, max-age=2592000, immutable
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /icons/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /flutter_bootstrap.js
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
