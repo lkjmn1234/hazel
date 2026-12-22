@@ -1,0 +1,22 @@
+# Keep the Docker build context small: only sources needed for `flutter build web`.
+.git
+.github
+.idea
+.vscode
+.dart_tool
+.flutter-plugins
+.flutter-plugins-dependencies
+build
+ios
+android
+macos
+linux
+windows
+test
+*.iml
+*.log
+Dockerfile
+.dockerignore
+deploy/*.sh
+deploy/*.md
+deploy/docker-compose.yml

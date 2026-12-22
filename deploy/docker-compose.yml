@@ -1,0 +1,7 @@
+services:
+  hazel:
+    image: ghcr.io/lkjmn1234/hazel:latest
+    container_name: hazel
+    restart: unless-stopped
+    ports:
+      - "80:80"
