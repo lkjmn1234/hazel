@@ -62,15 +62,28 @@ jobs:
         run: |
           IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${GITHUB_SHA::7}"
           docker run -d --name hazel-smoke -p 8080:80 "$IMAGE"
+          trap 'docker rm -f hazel-smoke >/dev/null 2>&1 || true' EXIT
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:8080/healthz; then break; fi
             sleep 1
           done
-          curl -fsS http://127.0.0.1:8080/ | grep -qi "hazel-splash"
-          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.wasm | tee /dev/stderr | grep -qi "content-type: application/wasm"
-          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.wasm | grep -qi "content-encoding: gzip"
-          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.mjs | tee /dev/stderr | grep -qi "javascript"
-          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/canvaskit/skwasm.wasm | tee /dev/stderr | grep -qi "content-encoding: gzip"
-          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/canvaskit/skwasm.wasm | grep -qi "immutable"
-          curl -fsSI -H "Accept-Encoding: gzip" http://127.0.0.1:8080/main.dart.js | grep -qi "content-encoding: gzip"
-          docker rm -f hazel-smoke
+
+          HTML="$(curl -fsS http://127.0.0.1:8080/)"
+          echo "$HTML" | grep -qi "hazel-splash"
+
+          check_hdr() {
+            local path="$1"
+            local pattern="$2"
+            local hdr
+            hdr="$(curl -fsSI -H 'Accept-Encoding: gzip' "http://127.0.0.1:8080${path}")"
+            echo "=== ${path} ==="
+            echo "$hdr"
+            echo "$hdr" | grep -qi "$pattern"
+          }
+
+          check_hdr "/main.dart.wasm" "content-type: application/wasm"
+          check_hdr "/main.dart.wasm" "content-encoding: gzip"
+          check_hdr "/main.dart.mjs" "javascript"
+          check_hdr "/canvaskit/skwasm.wasm" "content-encoding: gzip"
+          check_hdr "/canvaskit/skwasm.wasm" "immutable"
+          check_hdr "/main.dart.js" "content-encoding: gzip"

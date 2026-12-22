@@ -8,6 +8,7 @@ import '../services/schedule_engine.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/hazel_modal_route.dart';
 
 /// Recurring Time-Blocking & Routines manager supporting both weekly
 /// (Mon–Sun) and monthly (calendar days 1–31) schedules.
@@ -42,12 +43,12 @@ class RoutinesScreen extends StatelessWidget {
     const dayNumbers = [1, 2, 3, 4, 5, 6, 7];
 
     await Navigator.of(context, rootNavigator: true).push<void>(
-      CupertinoPageRoute<void>(
-        fullscreenDialog: true,
+      hazelModalRoute<void>(
         builder: (sheetContext) => StatefulBuilder(
           builder: (sheetContext, setModalState) => CupertinoPageScaffold(
             backgroundColor: HazelTheme.groupedBg(sheetContext),
             navigationBar: CupertinoNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: HazelTheme.barBg(sheetContext),
               leading: CupertinoButton(
                 padding: EdgeInsets.zero,
@@ -588,6 +589,7 @@ class RoutinesScreen extends StatelessWidget {
             ),
             slivers: [
               CupertinoSliverNavigationBar(
+                transitionBetweenRoutes: false,
                 largeTitle: Text(l10n.tabRoutines),
                 trailing: CupertinoButton(
                   padding: EdgeInsets.zero,

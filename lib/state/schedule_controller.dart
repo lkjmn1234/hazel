@@ -220,14 +220,18 @@ class ScheduleController extends ChangeNotifier {
     required DateTime end,
     String? excludeSourceId,
   }) {
-    return ScheduleEngine.findConflicts(
-      start: start,
-      end: end,
-      items: _items,
-      bookings: _bookings,
-      routines: _routines,
-      excludeSourceId: excludeSourceId,
+    final dayEntries = entriesForDate(
+      start,
+      respectCalendarVisibility: false,
     );
+    return dayEntries.where((entry) {
+      if (entry.isAllDay) return false;
+      if (entry.source == TimelineEntrySource.task) return false;
+      if (excludeSourceId != null && entry.sourceId == excludeSourceId) {
+        return false;
+      }
+      return start.isBefore(entry.endTime) && entry.startTime.isBefore(end);
+    }).toList();
   }
 
   List<TimeSlot> computeAvailableSlots({

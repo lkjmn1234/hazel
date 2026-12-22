@@ -44,11 +44,12 @@ class _EntryDetailSheet extends StatelessWidget {
         ? l10n.labelAllDay
         : '${HazelDateFormat.time(context, entry.startTime)} – ${HazelDateFormat.time(context, entry.endTime)} (${HazelDateFormat.duration(context, entry.durationMinutes)})';
 
-    return CupertinoPopupSurface(
-      isSurfacePainted: true,
-      child: Container(
-        color: HazelTheme.groupedBg(context),
-        child: SafeArea(
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+        child: Container(
+          color: HazelTheme.groupedBg(context),
+          child: SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -197,6 +198,7 @@ class _EntryDetailSheet extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

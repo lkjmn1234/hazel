@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n_helpers.dart';
@@ -7,6 +8,7 @@ import '../models/schedule_item.dart';
 import '../services/schedule_engine.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
+import 'hazel_modal_route.dart';
 
 enum CreateEntryMode {
   event,
@@ -35,8 +37,7 @@ Future<void> showCreateEntrySheet(
   ScheduleItem? editingItem,
 }) {
   return Navigator.of(context, rootNavigator: true).push<void>(
-    CupertinoPageRoute<void>(
-      fullscreenDialog: true,
+    hazelModalRoute<void>(
       builder: (_) => _CreateEntrySheet(
         controller: controller,
         initialDate: initialDate,
@@ -427,6 +428,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
     return CupertinoPageScaffold(
       backgroundColor: HazelTheme.groupedBg(context),
       navigationBar: CupertinoNavigationBar(
+        transitionBetweenRoutes: false,
         backgroundColor: HazelTheme.barBg(context),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -536,7 +538,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
                 CreateEntryMode.booking => l10n.placeholderBookingTitle,
               },
               textCapitalization: TextCapitalization.sentences,
-              autofocus: !_isEditing,
+              autofocus: !kIsWeb && !_isEditing,
             ),
             if (_mode == CreateEntryMode.event)
               CupertinoTextFormFieldRow(
@@ -670,7 +672,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
               controller: _titleController,
               placeholder: l10n.placeholderBookingTitle,
               textCapitalization: TextCapitalization.sentences,
-              autofocus: !_isEditing,
+              autofocus: !kIsWeb && !_isEditing,
             ),
             CupertinoTextFormFieldRow(
               controller: _withWhomController,

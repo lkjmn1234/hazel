@@ -1,10 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n_helpers.dart';
 import '../models/schedule_calendar.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
+import 'hazel_modal_route.dart';
 
 /// Opens Hazel's native iOS multi-calendar manager sheet to toggle which
 /// calendars are shown and to add, rename, recolor, or delete calendars.
@@ -13,8 +15,7 @@ Future<void> showCalendarsSheet(
   required ScheduleController controller,
 }) {
   return Navigator.of(context, rootNavigator: true).push<void>(
-    CupertinoPageRoute<void>(
-      fullscreenDialog: true,
+    hazelModalRoute<void>(
       builder: (_) => _CalendarsSheet(controller: controller),
     ),
   );
@@ -34,12 +35,12 @@ class _CalendarsSheet extends StatelessWidget {
     var colorTag = existing?.colorTag ?? HazelColorTag.pink;
 
     await Navigator.of(context, rootNavigator: true).push<void>(
-      CupertinoPageRoute<void>(
-        fullscreenDialog: true,
+      hazelModalRoute<void>(
         builder: (sheetContext) => StatefulBuilder(
           builder: (sheetContext, setModalState) => CupertinoPageScaffold(
             backgroundColor: HazelTheme.groupedBg(sheetContext),
             navigationBar: CupertinoNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: HazelTheme.barBg(sheetContext),
               leading: CupertinoButton(
                 padding: EdgeInsets.zero,
@@ -86,7 +87,7 @@ class _CalendarsSheet extends StatelessWidget {
                         controller: nameCtrl,
                         placeholder: l10n.calendarsNamePlaceholder,
                         textCapitalization: TextCapitalization.words,
-                        autofocus: existing == null,
+                        autofocus: !kIsWeb && existing == null,
                       ),
                     ],
                   ),
@@ -205,6 +206,7 @@ class _CalendarsSheet extends StatelessWidget {
         return CupertinoPageScaffold(
           backgroundColor: HazelTheme.groupedBg(context),
           navigationBar: CupertinoNavigationBar(
+            transitionBetweenRoutes: false,
             backgroundColor: HazelTheme.barBg(context),
             leading: CupertinoButton(
               padding: EdgeInsets.zero,

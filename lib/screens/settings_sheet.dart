@@ -5,6 +5,7 @@ import '../models/schedule_item.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
 import '../widgets/calendars_sheet.dart';
+import '../widgets/hazel_modal_route.dart';
 
 /// Opens Hazel's native iOS grouped settings modal sheet.
 Future<void> showSettingsSheet(
@@ -12,8 +13,7 @@ Future<void> showSettingsSheet(
   required ScheduleController controller,
 }) {
   return Navigator.of(context, rootNavigator: true).push<void>(
-    CupertinoPageRoute<void>(
-      fullscreenDialog: true,
+    hazelModalRoute<void>(
       builder: (_) => _SettingsSheet(controller: controller),
     ),
   );
@@ -118,6 +118,7 @@ class _SettingsSheet extends StatelessWidget {
         return CupertinoPageScaffold(
           backgroundColor: HazelTheme.groupedBg(context),
           navigationBar: CupertinoNavigationBar(
+            transitionBetweenRoutes: false,
             backgroundColor: HazelTheme.barBg(context),
             middle: Text(l10n.settingsTitle),
             trailing: CupertinoButton(

@@ -299,6 +299,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
             ),
             slivers: [
               CupertinoSliverNavigationBar(
+                transitionBetweenRoutes: false,
                 largeTitle: Text(l10n.tabBookings),
                 trailing: CupertinoButton(
                   padding: EdgeInsets.zero,

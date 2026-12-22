@@ -90,6 +90,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             slivers: [
               CupertinoSliverNavigationBar(
+                transitionBetweenRoutes: false,
                 largeTitle: Text(l10n.tabCalendar),
                 leading: CupertinoButton(
                   padding: EdgeInsets.zero,
@@ -188,10 +189,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-          decoration: HazelTheme.cardDecoration(context),
+        RepaintBoundary(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+            decoration: HazelTheme.cardDecoration(context),
           child: Column(
             children: [
               Row(
@@ -375,6 +377,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
             ],
           ),
+        ),
         ),
         const SizedBox(height: 18),
         Padding(

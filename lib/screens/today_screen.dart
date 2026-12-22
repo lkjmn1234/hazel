@@ -166,6 +166,7 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
             slivers: [
               CupertinoSliverNavigationBar(
+                transitionBetweenRoutes: false,
                 largeTitle: Text(navTitle),
                 leading: CupertinoButton(
                   padding: EdgeInsets.zero,
@@ -193,14 +194,16 @@ class _TodayScreenState extends State<TodayScreen> {
                     children: [
                       CalendarFilterBar(controller: widget.controller),
                       const SizedBox(height: 10),
-                      WeekStrip(
-                        controller: widget.controller,
-                        selectedDate: selected,
-                        onSelectDate: widget.controller.selectDate,
-                        onClearDay: () => _handleClearDay(selected),
-                        onClearWeek: () => _handleClearWeek(selected),
-                        canRestore: widget.controller.canRestoreCleared,
-                        onRestore: _handleRestore,
+                      RepaintBoundary(
+                        child: WeekStrip(
+                          controller: widget.controller,
+                          selectedDate: selected,
+                          onSelectDate: widget.controller.selectDate,
+                          onClearDay: () => _handleClearDay(selected),
+                          onClearWeek: () => _handleClearWeek(selected),
+                          canRestore: widget.controller.canRestoreCleared,
+                          onRestore: _handleRestore,
+                        ),
                       ),
                       if (backup != null) ...[
                         const SizedBox(height: 10),
