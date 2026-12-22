@@ -5,6 +5,8 @@ import '../l10n/l10n_helpers.dart';
 import '../services/schedule_engine.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
+import '../widgets/calendar_filter_bar.dart';
+import '../widgets/calendars_sheet.dart';
 import '../widgets/create_entry_sheet.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/item_detail_sheet.dart';
@@ -89,6 +91,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
             slivers: [
               CupertinoSliverNavigationBar(
                 largeTitle: Text(l10n.tabCalendar),
+                leading: CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => showCalendarsSheet(
+                    context,
+                    controller: widget.controller,
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.slider_horizontal_3,
+                    size: 22,
+                  ),
+                ),
                 trailing: CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => showCreateEntrySheet(
@@ -104,7 +117,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                       child: SizedBox(
                         width: double.infinity,
                         child:
@@ -141,6 +154,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ),
                       ),
                     ),
+                    CalendarFilterBar(controller: widget.controller),
+                    const SizedBox(height: 10),
                     if (_viewMode == _CalendarViewMode.month)
                       _buildMonthView(context, selected)
                     else
@@ -414,6 +429,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   .map(
                     (entry) => TimelineCard(
                       entry: entry,
+                      calendar: widget.controller.calendarById(
+                        entry.calendarId,
+                      ),
                       onTap: () => showEntryDetailSheet(
                         context,
                         controller: widget.controller,
@@ -544,6 +562,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ...entries.map(
                         (entry) => TimelineCard(
                           entry: entry,
+                          calendar: widget.controller.calendarById(
+                            entry.calendarId,
+                          ),
                           onTap: () => showEntryDetailSheet(
                             context,
                             controller: widget.controller,

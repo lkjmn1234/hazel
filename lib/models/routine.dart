@@ -1,4 +1,5 @@
 import '../theme/hazel_theme.dart';
+import 'schedule_calendar.dart';
 
 /// Cadence for a recurring [RoutineBlock]: specific weekdays or specific days of each month.
 enum RoutineFrequency {
@@ -27,6 +28,7 @@ class RoutineBlock {
     this.category = 'Routine',
     this.notes = '',
     this.colorTag = HazelColorTag.indigo,
+    this.calendarId = ScheduleCalendar.defaultPersonalId,
     this.isEnabled = true,
     this.blocksBookings = true,
     this.completedDateKeys = const <String>[],
@@ -55,6 +57,7 @@ class RoutineBlock {
   final String category;
   final String notes;
   final HazelColorTag colorTag;
+  final String calendarId;
   final bool isEnabled;
 
   /// When true, open booking slots will never overlap this routine.
@@ -99,6 +102,7 @@ class RoutineBlock {
     String? category,
     String? notes,
     HazelColorTag? colorTag,
+    String? calendarId,
     bool? isEnabled,
     bool? blocksBookings,
     List<String>? completedDateKeys,
@@ -115,6 +119,7 @@ class RoutineBlock {
       category: category ?? this.category,
       notes: notes ?? this.notes,
       colorTag: colorTag ?? this.colorTag,
+      calendarId: calendarId ?? this.calendarId,
       isEnabled: isEnabled ?? this.isEnabled,
       blocksBookings: blocksBookings ?? this.blocksBookings,
       completedDateKeys: completedDateKeys ?? this.completedDateKeys,
@@ -134,6 +139,7 @@ class RoutineBlock {
       'category': category,
       'notes': notes,
       'colorTag': colorTag.name,
+      'calendarId': calendarId,
       'isEnabled': isEnabled,
       'blocksBookings': blocksBookings,
       'completedDateKeys': completedDateKeys,
@@ -157,6 +163,8 @@ class RoutineBlock {
       category: json['category'] as String? ?? 'Routine',
       notes: json['notes'] as String? ?? '',
       colorTag: HazelColorTag.fromName(json['colorTag'] as String?),
+      calendarId:
+          json['calendarId'] as String? ?? ScheduleCalendar.defaultPersonalId,
       isEnabled: json['isEnabled'] as bool? ?? true,
       blocksBookings: json['blocksBookings'] as bool? ?? true,
       completedDateKeys: (json['completedDateKeys'] as List<dynamic>? ?? [])

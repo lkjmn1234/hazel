@@ -1,4 +1,5 @@
 import '../theme/hazel_theme.dart';
+import 'schedule_calendar.dart';
 
 /// Lifecycle status of a scheduled booking or reservation.
 enum BookingStatus {
@@ -98,6 +99,7 @@ class Booking {
     this.notes = '',
     this.status = BookingStatus.confirmed,
     this.colorTag = HazelColorTag.pink,
+    this.calendarId = ScheduleCalendar.defaultPersonalId,
   });
 
   final String id;
@@ -116,6 +118,7 @@ class Booking {
   final String notes;
   final BookingStatus status;
   final HazelColorTag colorTag;
+  final String calendarId;
 
   int get durationMinutes => endTime.difference(startTime).inMinutes;
 
@@ -129,6 +132,7 @@ class Booking {
     String? notes,
     BookingStatus? status,
     HazelColorTag? colorTag,
+    String? calendarId,
   }) {
     return Booking(
       id: id ?? this.id,
@@ -140,6 +144,7 @@ class Booking {
       notes: notes ?? this.notes,
       status: status ?? this.status,
       colorTag: colorTag ?? this.colorTag,
+      calendarId: calendarId ?? this.calendarId,
     );
   }
 
@@ -154,6 +159,7 @@ class Booking {
       'notes': notes,
       'status': status.name,
       'colorTag': colorTag.name,
+      'calendarId': calendarId,
     };
   }
 
@@ -182,6 +188,8 @@ class Booking {
       notes: json['notes'] as String? ?? '',
       status: BookingStatus.fromName(json['status'] as String?),
       colorTag: HazelColorTag.fromName(json['colorTag'] as String?),
+      calendarId:
+          json['calendarId'] as String? ?? ScheduleCalendar.defaultPersonalId,
     );
   }
 }

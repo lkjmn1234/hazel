@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n_helpers.dart';
+import '../models/schedule_calendar.dart';
 import '../models/schedule_item.dart';
 import '../services/schedule_engine.dart';
 import '../theme/hazel_theme.dart';
@@ -13,6 +14,7 @@ class TimelineCard extends StatelessWidget {
     super.key,
     required this.entry,
     required this.onTap,
+    this.calendar,
     this.onToggleComplete,
     this.showTimeColumn = true,
     this.isHighlighted = false,
@@ -20,6 +22,7 @@ class TimelineCard extends StatelessWidget {
 
   final TimelineEntry entry;
   final VoidCallback onTap;
+  final ScheduleCalendar? calendar;
   final VoidCallback? onToggleComplete;
   final bool showTimeColumn;
   final bool isHighlighted;
@@ -166,6 +169,8 @@ class TimelineCard extends StatelessWidget {
                                       ),
                                       color: badgeColor,
                                     ),
+                                    if (calendar != null)
+                                      _CalendarPill(calendar: calendar!),
                                     if (statusBadge != null)
                                       _KindPill(
                                         label: statusBadge,
@@ -279,6 +284,45 @@ class _KindPill extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: color,
         ),
+      ),
+    );
+  }
+}
+
+class _CalendarPill extends StatelessWidget {
+  const _CalendarPill({required this.calendar});
+
+  final ScheduleCalendar calendar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+      decoration: BoxDecoration(
+        color: HazelTheme.tertiaryBg(context),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: calendar.colorTag.color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            calendar.name,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: HazelTheme.secondaryLabel(context),
+            ),
+          ),
+        ],
       ),
     );
   }

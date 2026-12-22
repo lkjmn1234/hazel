@@ -669,6 +669,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get todayTimedTasksNote => '有指定時間的待辦已顯示於上方時間軸；點選「+ 新增待辦」可加入不限時待辦。';
+
+  @override
+  String get calendarsTitle => '日曆分類';
+
+  @override
+  String get calendarsManageButton => '管理';
+
+  @override
+  String get calendarsShowAll => '全部顯示';
+
+  @override
+  String get calendarsShowOnly => '只看';
+
+  @override
+  String calendarsVisibleSummary(int visible, int total) {
+    return '顯示 $visible/$total 個日曆';
+  }
+
+  @override
+  String get calendarsListHeader => '我的日曆';
+
+  @override
+  String get calendarsListFooter =>
+      '自由勾選想顯示的 1–2 個或多個日曆，未勾選的項目會自動隱藏；長按篩選膠囊可一鍵只看該日曆。';
+
+  @override
+  String get calendarsNewTitle => '新增日曆';
+
+  @override
+  String get calendarsEditTitle => '編輯日曆';
+
+  @override
+  String get calendarsAddButton => '+ 新增日曆';
+
+  @override
+  String get calendarsNamePlaceholder => '日曆名稱（例如：進修、副業、旅遊）';
+
+  @override
+  String get calendarsDeleteButton => '刪除日曆';
+
+  @override
+  String get calendarsDeleteConfirmTitle => '確定刪除日曆？';
+
+  @override
+  String calendarsDeleteConfirmBody(String name) {
+    return '「$name」內的排程項目將自動移至其他日曆保留，不會遺失。';
+  }
+
+  @override
+  String get entryCalendarLabel => '所屬日曆';
+
+  @override
+  String get settingsCalendarsTitle => '日曆分類';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1335,4 +1388,57 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get todayTimedTasksNote => '有指定時間的待辦已顯示於上方時間軸；點選「+ 新增待辦」可加入不限時待辦。';
+
+  @override
+  String get calendarsTitle => '日曆分類';
+
+  @override
+  String get calendarsManageButton => '管理';
+
+  @override
+  String get calendarsShowAll => '全部顯示';
+
+  @override
+  String get calendarsShowOnly => '只看';
+
+  @override
+  String calendarsVisibleSummary(int visible, int total) {
+    return '顯示 $visible/$total 個日曆';
+  }
+
+  @override
+  String get calendarsListHeader => '我的日曆';
+
+  @override
+  String get calendarsListFooter =>
+      '自由勾選想顯示的 1–2 個或多個日曆，未勾選的項目會自動隱藏；長按篩選膠囊可一鍵只看該日曆。';
+
+  @override
+  String get calendarsNewTitle => '新增日曆';
+
+  @override
+  String get calendarsEditTitle => '編輯日曆';
+
+  @override
+  String get calendarsAddButton => '+ 新增日曆';
+
+  @override
+  String get calendarsNamePlaceholder => '日曆名稱（例如：進修、副業、旅遊）';
+
+  @override
+  String get calendarsDeleteButton => '刪除日曆';
+
+  @override
+  String get calendarsDeleteConfirmTitle => '確定刪除日曆？';
+
+  @override
+  String calendarsDeleteConfirmBody(String name) {
+    return '「$name」內的排程項目將自動移至其他日曆保留，不會遺失。';
+  }
+
+  @override
+  String get entryCalendarLabel => '所屬日曆';
+
+  @override
+  String get settingsCalendarsTitle => '日曆分類';
 }

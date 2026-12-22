@@ -38,6 +38,7 @@ class _EntryDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final accent = entry.colorTag.color;
+    final calendar = controller.calendarById(entry.calendarId);
     final dateText = HazelDateFormat.fullDateWithYear(context, entry.startTime);
     final timeText = entry.isAllDay
         ? l10n.labelAllDay
@@ -131,6 +132,12 @@ class _EntryDetailSheet extends StatelessWidget {
                       _DetailRow(
                         icon: CupertinoIcons.clock,
                         label: timeText,
+                      ),
+                      const SizedBox(height: 10),
+                      _DetailRow(
+                        icon: CupertinoIcons.square_stack_3d_up,
+                        iconColor: calendar.colorTag.color,
+                        label: '${l10n.entryCalendarLabel} · ${calendar.name}',
                       ),
                       if (entry.scheduleItem != null &&
                           entry.scheduleItem!.location.isNotEmpty) ...[
@@ -378,17 +385,23 @@ class _DetailRow extends StatelessWidget {
   const _DetailRow({
     required this.icon,
     required this.label,
+    this.iconColor,
   });
 
   final IconData icon;
   final String label;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 17, color: HazelTheme.secondaryLabel(context)),
+        Icon(
+          icon,
+          size: 17,
+          color: iconColor ?? HazelTheme.secondaryLabel(context),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

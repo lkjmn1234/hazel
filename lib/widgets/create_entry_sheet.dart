@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n_helpers.dart';
+import '../models/schedule_calendar.dart';
 import '../models/schedule_item.dart';
 import '../services/schedule_engine.dart';
 import '../state/schedule_controller.dart';
@@ -76,6 +77,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
   late bool _isAllDay;
   late bool _blocksBookings;
   late HazelColorTag _colorTag;
+  late String _calendarId;
   late RecurrenceRule _recurrence;
   late ReminderLead _reminder;
   String? _validationError;
@@ -100,6 +102,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
       _isAllDay = editing.isAllDay;
       _blocksBookings = editing.blocksBookings;
       _colorTag = editing.colorTag;
+      _calendarId = editing.calendarId;
       _recurrence = editing.recurrence;
       _reminder = editing.reminder;
     } else {
@@ -117,6 +120,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
       _isAllDay = _mode == CreateEntryMode.memo;
       _blocksBookings =
           _mode != CreateEntryMode.task && _mode != CreateEntryMode.memo;
+      _calendarId = widget.controller.defaultCalendarId;
       _colorTag = _defaultColorFor(_mode);
       _recurrence = RecurrenceRule.none;
       _reminder = _mode == CreateEntryMode.memo
@@ -288,6 +292,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
         durationMinutes: duration >= 15 ? duration : 30,
         notes: _notesController.text.trim(),
         colorTag: _colorTag,
+        calendarId: _calendarId,
       );
     } else {
       final kind = switch (_mode) {
@@ -308,6 +313,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
         location: _locationController.text.trim(),
         notes: _notesController.text.trim(),
         colorTag: _colorTag,
+        calendarId: _calendarId,
         recurrence: _recurrence,
         reminder: _reminder,
         blocksBookings: _blocksBookings,
@@ -321,6 +327,51 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
 
     HapticFeedback.lightImpact();
     if (mounted) Navigator.of(context).pop();
+  }
+
+  Widget _buildCalendarPickerTile(BuildContext context) {
+    final l10n = context.l10n;
+    final cal = widget.controller.calendarById(_calendarId);
+    return CupertinoListTile(
+      title: Text(l10n.entryCalendarLabel),
+      additionalInfo: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: cal.colorTag.color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 140),
+            child: Text(
+              cal.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
+      trailing: const CupertinoListTileChevron(),
+      onTap: () => _pickOption<ScheduleCalendar>(
+        title: l10n.entryCalendarLabel,
+        options: widget.controller.calendars,
+        labelOf: (c) => c.name,
+        onSelected: (selected) {
+          setState(() {
+            _calendarId = selected.id;
+            if (!_isEditing) {
+              _colorTag = selected.colorTag;
+            }
+          });
+        },
+      ),
+    );
   }
 
   Widget _buildColorPickerRow(BuildContext context) {
@@ -574,6 +625,7 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
                 onChanged: (value) => setState(() => _blocksBookings = value),
               ),
             ),
+            _buildCalendarPickerTile(context),
             _buildColorPickerRow(context),
           ],
         ),
@@ -658,7 +710,10 @@ class _CreateEntrySheetState extends State<_CreateEntrySheet> {
           backgroundColor: HazelTheme.groupedBg(context),
           decoration: HazelTheme.sectionDecoration(context),
           header: Text(l10n.entryBookingColorHeader),
-          children: [_buildColorPickerRow(context)],
+          children: [
+            _buildCalendarPickerTile(context),
+            _buildColorPickerRow(context),
+          ],
         ),
         CupertinoListSection.insetGrouped(
           backgroundColor: HazelTheme.groupedBg(context),

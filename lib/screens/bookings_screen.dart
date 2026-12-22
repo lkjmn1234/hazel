@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n_helpers.dart';
 import '../models/booking.dart';
+import '../models/schedule_calendar.dart';
 import '../services/schedule_engine.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
@@ -42,6 +43,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
   _BookingsTabMode _tabMode = _BookingsTabMode.appointments;
   int _durationMinutes = 60;
   HazelColorTag _colorTag = HazelColorTag.pink;
+  String? _selectedCalendarId;
   late DateTime _bookingDate;
   TimeSlot? _selectedSlot;
 
@@ -91,6 +93,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
       return;
     }
 
+    final selectedCalendar = widget.controller.calendarById(
+      _selectedCalendarId ?? widget.controller.defaultCalendarId,
+    );
     await widget.controller.createBooking(
       title: title,
       withWhom: _withWhomController.text.trim(),
@@ -99,6 +104,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
       durationMinutes: _durationMinutes,
       notes: _notesController.text.trim(),
       colorTag: _colorTag,
+      calendarId: selectedCalendar.id,
     );
 
     HapticFeedback.lightImpact();
@@ -424,6 +430,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
             ...upcoming.map(
               (b) => _BookingCard(
                 booking: b,
+                calendar: widget.controller.calendarById(b.calendarId),
                 onTap: () => _showBookingActions(context, b),
               ),
             ),
@@ -434,6 +441,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
             ...history.map(
               (b) => _BookingCard(
                 booking: b,
+                calendar: widget.controller.calendarById(b.calendarId),
                 onTap: () => _showBookingActions(context, b),
               ),
             ),
@@ -445,6 +453,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
 
   Widget _buildSlotBooker(BuildContext context) {
     final l10n = context.l10n;
+    final selectedCalendar = widget.controller.calendarById(
+      _selectedCalendarId ?? widget.controller.defaultCalendarId,
+    );
     final today = ScheduleEngine.dateOnly(DateTime.now());
     final nextDays = List<DateTime>.generate(
       14,
@@ -509,6 +520,84 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       90: Text('1.5h'),
                       120: Text('2h'),
                     },
+                  ),
+                ),
+              ),
+              Container(
+                height: 0.5,
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                color: HazelTheme.separator(context).withValues(alpha: 0.5),
+              ),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => showCupertinoModalPopup<void>(
+                  context: context,
+                  builder: (popupContext) => CupertinoActionSheet(
+                    title: Text(l10n.entryCalendarLabel),
+                    actions: widget.controller.calendars
+                        .map(
+                          (cal) => CupertinoActionSheetAction(
+                            onPressed: () {
+                              setState(() {
+                                _selectedCalendarId = cal.id;
+                                _colorTag = cal.colorTag;
+                              });
+                              Navigator.of(popupContext).pop();
+                            },
+                            child: Text(cal.name),
+                          ),
+                        )
+                        .toList(),
+                    cancelButton: CupertinoActionSheetAction(
+                      isDefaultAction: true,
+                      onPressed: () => Navigator.of(popupContext).pop(),
+                      child: Text(l10n.actionCancel),
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        l10n.entryCalendarLabel,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: HazelTheme.label(context),
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: selectedCalendar.colorTag.color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 140),
+                        child: Text(
+                          selectedCalendar.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            color: HazelTheme.secondaryLabel(context),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        CupertinoIcons.chevron_forward,
+                        size: 15,
+                        color: HazelTheme.tertiaryLabel(context),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -951,10 +1040,12 @@ class _BookingCard extends StatelessWidget {
   const _BookingCard({
     required this.booking,
     required this.onTap,
+    this.calendar,
   });
 
   final Booking booking;
   final VoidCallback onTap;
+  final ScheduleCalendar? calendar;
 
   @override
   Widget build(BuildContext context) {
@@ -1055,6 +1146,46 @@ class _BookingCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (calendar != null) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: HazelTheme.tertiaryBg(context),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: calendar!.colorTag.color,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 72),
+                          child: Text(
+                            calendar!.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: HazelTheme.secondaryLabel(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
             if (booking.contact.isNotEmpty) ...[

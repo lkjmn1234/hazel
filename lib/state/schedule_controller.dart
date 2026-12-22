@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../l10n/l10n_helpers.dart';
 import '../models/booking.dart';
 import '../models/routine.dart';
+import '../models/schedule_calendar.dart';
 import '../models/schedule_item.dart';
 import '../services/local_storage_service.dart';
 import '../services/schedule_engine.dart';
@@ -26,6 +27,7 @@ class ScheduleController extends ChangeNotifier {
   List<ScheduleItem> _items = <ScheduleItem>[];
   List<Booking> _bookings = <Booking>[];
   List<RoutineBlock> _routines = <RoutineBlock>[];
+  List<ScheduleCalendar> _calendars = <ScheduleCalendar>[];
   AvailabilitySettings _availability = const AvailabilitySettings();
   HazelThemeMode _themeMode = HazelThemeMode.system;
   HazelLocaleMode _localeMode = HazelLocaleMode.system;
@@ -36,6 +38,42 @@ class ScheduleController extends ChangeNotifier {
   List<ScheduleItem> get items => List.unmodifiable(_items);
   List<Booking> get bookings => List.unmodifiable(_bookings);
   List<RoutineBlock> get routines => List.unmodifiable(_routines);
+  List<ScheduleCalendar> get calendars => List.unmodifiable(_calendars);
+  Set<String> get visibleCalendarIds => _calendars
+      .where((c) => c.isVisible)
+      .map((c) => c.id)
+      .toSet();
+  bool get allCalendarsVisible =>
+      _calendars.isNotEmpty && _calendars.every((c) => c.isVisible);
+  int get visibleCalendarsCount =>
+      _calendars.where((c) => c.isVisible).length;
+  String get defaultCalendarId {
+    final visible = _calendars.where((c) => c.isVisible);
+    if (visible.isNotEmpty) return visible.first.id;
+    if (_calendars.isNotEmpty) return _calendars.first.id;
+    return ScheduleCalendar.defaultPersonalId;
+  }
+
+  ScheduleCalendar calendarById(String id) {
+    return _calendars.firstWhere(
+      (c) => c.id == id,
+      orElse: () => _calendars.isNotEmpty
+          ? _calendars.first
+          : ScheduleCalendar.defaults().first,
+    );
+  }
+
+  int entryCountForCalendar(String calendarId) {
+    final itemsCount = _items.where((e) => e.calendarId == calendarId).length;
+    final bookingsCount = _bookings
+        .where((b) => b.calendarId == calendarId)
+        .length;
+    final routinesCount = _routines
+        .where((r) => r.calendarId == calendarId)
+        .length;
+    return itemsCount + bookingsCount + routinesCount;
+  }
+
   AvailabilitySettings get availability => _availability;
   HazelThemeMode get themeMode => _themeMode;
   HazelLocaleMode get localeMode => _localeMode;
@@ -49,6 +87,11 @@ class ScheduleController extends ChangeNotifier {
     _items = List<ScheduleItem>.from(snapshot.items);
     _bookings = List<Booking>.from(snapshot.bookings);
     _routines = List<RoutineBlock>.from(snapshot.routines);
+    _calendars = snapshot.calendars.isNotEmpty
+        ? List<ScheduleCalendar>.from(snapshot.calendars)
+        : ScheduleCalendar.defaults(
+            traditionalChinese: snapshot.localeMode == HazelLocaleMode.zhHant,
+          );
     _availability = snapshot.availability;
     _themeMode = snapshot.themeMode;
     _localeMode = snapshot.localeMode;
@@ -65,6 +108,7 @@ class ScheduleController extends ChangeNotifier {
         items: _items,
         bookings: _bookings,
         routines: _routines,
+        calendars: _calendars,
         availability: _availability,
         themeMode: _themeMode,
         defaultReminder: _defaultReminder,
@@ -89,6 +133,7 @@ class ScheduleController extends ChangeNotifier {
   List<TimelineEntry> entriesForDate(
     DateTime day, {
     bool includeCancelledBookings = false,
+    bool respectCalendarVisibility = true,
   }) {
     return ScheduleEngine.entriesForDate(
       day: day,
@@ -96,15 +141,20 @@ class ScheduleController extends ChangeNotifier {
       bookings: _bookings,
       routines: _routines,
       includeCancelledBookings: includeCancelledBookings,
+      visibleCalendarIds: respectCalendarVisibility ? visibleCalendarIds : null,
     );
   }
 
-  DaySummary summarizeDay(DateTime day) {
+  DaySummary summarizeDay(
+    DateTime day, {
+    bool respectCalendarVisibility = true,
+  }) {
     return ScheduleEngine.summarizeDay(
       day: day,
       items: _items,
       bookings: _bookings,
       routines: _routines,
+      visibleCalendarIds: respectCalendarVisibility ? visibleCalendarIds : null,
     );
   }
 
@@ -144,6 +194,83 @@ class ScheduleController extends ChangeNotifier {
       routine,
       referenceDay: referenceDay,
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Multi-Calendar Management & Visibility Filtering
+  // ---------------------------------------------------------------------------
+
+  Future<void> toggleCalendarVisibility(String calendarId) async {
+    final index = _calendars.indexWhere((c) => c.id == calendarId);
+    if (index < 0) return;
+    _calendars[index] = _calendars[index].copyWith(
+      isVisible: !_calendars[index].isVisible,
+    );
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> showOnlyCalendar(String calendarId) async {
+    _calendars = _calendars
+        .map((c) => c.copyWith(isVisible: c.id == calendarId))
+        .toList();
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> showAllCalendars() async {
+    _calendars = _calendars.map((c) => c.copyWith(isVisible: true)).toList();
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<ScheduleCalendar> saveCalendar(ScheduleCalendar calendar) async {
+    final normalized = calendar.id.isEmpty
+        ? calendar.copyWith(id: _nextId('cal'))
+        : calendar;
+    final index = _calendars.indexWhere((c) => c.id == normalized.id);
+    if (index >= 0) {
+      _calendars[index] = normalized;
+    } else {
+      _calendars.add(normalized);
+    }
+    notifyListeners();
+    await _persist();
+    return normalized;
+  }
+
+  Future<bool> deleteCalendar(String calendarId) async {
+    if (_calendars.length <= 1) return false;
+    final exists = _calendars.any((c) => c.id == calendarId);
+    if (!exists) return false;
+    _calendars.removeWhere((c) => c.id == calendarId);
+    final fallbackId = _calendars.first.id;
+
+    _items = _items
+        .map(
+          (e) => e.calendarId == calendarId
+              ? e.copyWith(calendarId: fallbackId)
+              : e,
+        )
+        .toList();
+    _bookings = _bookings
+        .map(
+          (b) => b.calendarId == calendarId
+              ? b.copyWith(calendarId: fallbackId)
+              : b,
+        )
+        .toList();
+    _routines = _routines
+        .map(
+          (r) => r.calendarId == calendarId
+              ? r.copyWith(calendarId: fallbackId)
+              : r,
+        )
+        .toList();
+
+    notifyListeners();
+    await _persist();
+    return true;
   }
 
   // ---------------------------------------------------------------------------
@@ -199,6 +326,7 @@ class ScheduleController extends ChangeNotifier {
     String notes = '',
     BookingStatus status = BookingStatus.confirmed,
     HazelColorTag colorTag = HazelColorTag.pink,
+    String? calendarId,
   }) async {
     final booking = Booking(
       id: _nextId('bk'),
@@ -210,6 +338,7 @@ class ScheduleController extends ChangeNotifier {
       notes: notes.trim(),
       status: status,
       colorTag: colorTag,
+      calendarId: calendarId ?? defaultCalendarId,
     );
     _bookings.add(booking);
     notifyListeners();
@@ -372,7 +501,11 @@ class ScheduleController extends ChangeNotifier {
     required DateTime anchor,
   }) async {
     final hasAny = dates.any(
-      (d) => entriesForDate(d, includeCancelledBookings: true).isNotEmpty,
+      (d) => entriesForDate(
+        d,
+        includeCancelledBookings: true,
+        respectCalendarVisibility: false,
+      ).isNotEmpty,
     );
     if (!hasAny) return false;
 
@@ -454,6 +587,7 @@ class ScheduleController extends ChangeNotifier {
     _items = List<ScheduleItem>.from(sample.items);
     _bookings = List<Booking>.from(sample.bookings);
     _routines = List<RoutineBlock>.from(sample.routines);
+    _calendars = List<ScheduleCalendar>.from(sample.calendars);
     _availability = sample.availability;
     _lastClearBackup = null;
     notifyListeners();

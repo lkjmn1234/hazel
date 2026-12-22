@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hazel/models/booking.dart';
 import 'package:hazel/models/routine.dart';
+import 'package:hazel/models/schedule_calendar.dart';
 import 'package:hazel/models/schedule_item.dart';
 import 'package:hazel/services/local_storage_service.dart';
 import 'package:hazel/services/schedule_engine.dart';
@@ -303,5 +304,114 @@ void main() {
       expect(roundTripped.frequency, RoutineFrequency.monthly);
       expect(roundTripped.monthDays, [1, 15, 31]);
     });
+
+    test(
+      'multi-calendar visibility filters entries & summary while preserving conflict checks and reassignment on delete',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final prefs = await SharedPreferences.getInstance();
+        final storage = LocalStorageService(prefs);
+        final today = DateTime(2026, 12, 22); // Tuesday
+
+        await storage.save(
+          LocalStorageService.createSampleSnapshot(anchorDate: today),
+        );
+        final controller = ScheduleController(storage, initialDate: today);
+
+        expect(controller.calendars.length, 4);
+        expect(controller.allCalendarsVisible, isTrue);
+
+        // Solo Work calendar (1 visible).
+        await controller.showOnlyCalendar(ScheduleCalendar.defaultWorkId);
+        expect(controller.allCalendarsVisible, isFalse);
+        expect(controller.visibleCalendarsCount, 1);
+
+        final workEntries = controller.entriesForDate(today);
+        expect(workEntries, isNotEmpty);
+        expect(
+          workEntries.every(
+            (e) => e.calendarId == ScheduleCalendar.defaultWorkId,
+          ),
+          isTrue,
+        );
+        // Dentist Checkup (Health, 14:00-15:00) is hidden from timeline...
+        expect(workEntries.any((e) => e.title == 'Dentist Checkup'), isFalse);
+        expect(controller.summarizeDay(today).activeBookingsCount, 0);
+        // ...yet conflict detection still prevents double-booking 14:00-15:00!
+        final conflicts = controller.findConflicts(
+          start: DateTime(2026, 12, 22, 14, 15),
+          end: DateTime(2026, 12, 22, 14, 45),
+        );
+        expect(conflicts.any((c) => c.title == 'Dentist Checkup'), isTrue);
+
+        // Enable a second calendar (Health) -> 2 visible, Personal & Family hidden.
+        await controller.toggleCalendarVisibility(
+          ScheduleCalendar.defaultHealthId,
+        );
+        expect(controller.visibleCalendarsCount, 2);
+        final workAndHealth = controller.entriesForDate(today);
+        expect(
+          workAndHealth.every(
+            (e) =>
+                e.calendarId == ScheduleCalendar.defaultWorkId ||
+                e.calendarId == ScheduleCalendar.defaultHealthId,
+          ),
+          isTrue,
+        );
+        expect(workAndHealth.any((e) => e.title == 'Dentist Checkup'), isTrue);
+        expect(
+          workAndHealth.any((e) => e.title == 'Product Roadmap Sync'),
+          isTrue,
+        );
+        expect(
+          workAndHealth.any((e) => e.title == 'Monthly Budget & Bills'),
+          isFalse,
+        );
+
+        // Persistence round-trip keeps exact calendar visibility state.
+        final reloaded = ScheduleController(storage, initialDate: today);
+        expect(reloaded.visibleCalendarIds, {
+          ScheduleCalendar.defaultWorkId,
+          ScheduleCalendar.defaultHealthId,
+        });
+
+        // Creating a custom calendar, assigning an item, and deleting it
+        // reassigns orphaned items safely to the first remaining calendar.
+        final custom = await reloaded.saveCalendar(
+          const ScheduleCalendar(
+            id: '',
+            name: 'Side Project',
+            colorTag: HazelColorTag.indigo,
+          ),
+        );
+        await reloaded.saveItem(
+          ScheduleItem(
+            id: '',
+            title: 'Ship Prototype',
+            kind: ScheduleItemKind.event,
+            startTime: DateTime(2026, 12, 22, 16, 0),
+            endTime: DateTime(2026, 12, 22, 16, 30),
+            calendarId: custom.id,
+          ),
+        );
+        expect(reloaded.entryCountForCalendar(custom.id), 1);
+
+        final deleted = await reloaded.deleteCalendar(custom.id);
+        expect(deleted, isTrue);
+        final reassigned = reloaded.items.firstWhere(
+          (i) => i.title == 'Ship Prototype',
+        );
+        expect(reassigned.calendarId, reloaded.calendars.first.id);
+
+        // Cannot delete the last remaining calendar.
+        while (reloaded.calendars.length > 1) {
+          await reloaded.deleteCalendar(reloaded.calendars.last.id);
+        }
+        expect(
+          await reloaded.deleteCalendar(reloaded.calendars.first.id),
+          isFalse,
+        );
+      },
+    );
   });
 }

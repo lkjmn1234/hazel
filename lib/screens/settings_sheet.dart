@@ -4,6 +4,7 @@ import '../l10n/l10n_helpers.dart';
 import '../models/schedule_item.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
+import '../widgets/calendars_sheet.dart';
 
 /// Opens Hazel's native iOS grouped settings modal sheet.
 Future<void> showSettingsSheet(
@@ -207,6 +208,30 @@ class _SettingsSheet extends StatelessWidget {
                   decoration: HazelTheme.sectionDecoration(context),
                   header: Text(l10n.settingsDefaultsHeader),
                   children: [
+                    CupertinoListTile(
+                      leading: Icon(
+                        CupertinoIcons.square_stack_3d_up,
+                        color: HazelTheme.primary(context),
+                      ),
+                      title: Text(l10n.settingsCalendarsTitle),
+                      additionalInfo: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 145),
+                        child: Text(
+                          l10n.calendarsVisibleSummary(
+                            controller.visibleCalendarsCount,
+                            controller.calendars.length,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                      trailing: const CupertinoListTileChevron(),
+                      onTap: () => showCalendarsSheet(
+                        context,
+                        controller: controller,
+                      ),
+                    ),
                     CupertinoListTile(
                       leading: const Icon(CupertinoIcons.bell),
                       title: Text(l10n.settingsDefaultAlert),

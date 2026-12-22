@@ -688,4 +688,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get todayTimedTasksNote =>
       'Timed tasks appear in the timeline above. Tap “+ Add Task” to add an untimed task.';
+
+  @override
+  String get calendarsTitle => 'Calendars';
+
+  @override
+  String get calendarsManageButton => 'Manage';
+
+  @override
+  String get calendarsShowAll => 'Show All';
+
+  @override
+  String get calendarsShowOnly => 'Only';
+
+  @override
+  String calendarsVisibleSummary(int visible, int total) {
+    return '$visible of $total shown';
+  }
+
+  @override
+  String get calendarsListHeader => 'MY CALENDARS';
+
+  @override
+  String get calendarsListFooter =>
+      'Toggle any calendars on or off to choose which ones appear on Today and Calendar. Long-press a calendar chip to show only that one.';
+
+  @override
+  String get calendarsNewTitle => 'New Calendar';
+
+  @override
+  String get calendarsEditTitle => 'Edit Calendar';
+
+  @override
+  String get calendarsAddButton => '+ Add Calendar';
+
+  @override
+  String get calendarsNamePlaceholder =>
+      'Calendar name (e.g. Study, Side Project)';
+
+  @override
+  String get calendarsDeleteButton => 'Delete Calendar';
+
+  @override
+  String get calendarsDeleteConfirmTitle => 'Delete Calendar?';
+
+  @override
+  String calendarsDeleteConfirmBody(String name) {
+    return 'Items in “$name” will be moved to another calendar so nothing is lost.';
+  }
+
+  @override
+  String get entryCalendarLabel => 'Calendar';
+
+  @override
+  String get settingsCalendarsTitle => 'Calendars';
 }

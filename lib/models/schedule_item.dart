@@ -1,4 +1,5 @@
 import '../theme/hazel_theme.dart';
+import 'schedule_calendar.dart';
 
 /// Category of a personal calendar item, memo, or task.
 enum ScheduleItemKind {
@@ -70,6 +71,7 @@ class ScheduleItem {
     this.notes = '',
     this.location = '',
     this.colorTag = HazelColorTag.blue,
+    this.calendarId = ScheduleCalendar.defaultPersonalId,
     this.recurrence = RecurrenceRule.none,
     this.reminder = ReminderLead.fifteenMin,
     this.blocksBookings = true,
@@ -86,6 +88,7 @@ class ScheduleItem {
   final String notes;
   final String location;
   final HazelColorTag colorTag;
+  final String calendarId;
   final RecurrenceRule recurrence;
   final ReminderLead reminder;
   final bool blocksBookings;
@@ -112,6 +115,7 @@ class ScheduleItem {
     String? notes,
     String? location,
     HazelColorTag? colorTag,
+    String? calendarId,
     RecurrenceRule? recurrence,
     ReminderLead? reminder,
     bool? blocksBookings,
@@ -128,6 +132,7 @@ class ScheduleItem {
       notes: notes ?? this.notes,
       location: location ?? this.location,
       colorTag: colorTag ?? this.colorTag,
+      calendarId: calendarId ?? this.calendarId,
       recurrence: recurrence ?? this.recurrence,
       reminder: reminder ?? this.reminder,
       blocksBookings: blocksBookings ?? this.blocksBookings,
@@ -147,6 +152,7 @@ class ScheduleItem {
       'notes': notes,
       'location': location,
       'colorTag': colorTag.name,
+      'calendarId': calendarId,
       'recurrence': recurrence.name,
       'reminder': reminder.name,
       'blocksBookings': blocksBookings,
@@ -166,6 +172,8 @@ class ScheduleItem {
       notes: json['notes'] as String? ?? '',
       location: json['location'] as String? ?? '',
       colorTag: HazelColorTag.fromName(json['colorTag'] as String?),
+      calendarId:
+          json['calendarId'] as String? ?? ScheduleCalendar.defaultPersonalId,
       recurrence: RecurrenceRule.fromName(json['recurrence'] as String?),
       reminder: ReminderLead.fromName(json['reminder'] as String?),
       blocksBookings: json['blocksBookings'] as bool? ?? true,

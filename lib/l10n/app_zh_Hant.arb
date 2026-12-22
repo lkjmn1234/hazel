@@ -203,5 +203,21 @@
   "routineFrequencyMonthly": "每月",
   "routineMonthlyPrefix": "每月",
   "routineMonthlySelected": "已選日期：每月 {days} 日",
-  "todayTimedTasksNote": "有指定時間的待辦已顯示於上方時間軸；點選「+ 新增待辦」可加入不限時待辦。"
+  "todayTimedTasksNote": "有指定時間的待辦已顯示於上方時間軸；點選「+ 新增待辦」可加入不限時待辦。",
+  "calendarsTitle": "日曆分類",
+  "calendarsManageButton": "管理",
+  "calendarsShowAll": "全部顯示",
+  "calendarsShowOnly": "只看",
+  "calendarsVisibleSummary": "顯示 {visible}/{total} 個日曆",
+  "calendarsListHeader": "我的日曆",
+  "calendarsListFooter": "自由勾選想顯示的 1–2 個或多個日曆，未勾選的項目會自動隱藏；長按篩選膠囊可一鍵只看該日曆。",
+  "calendarsNewTitle": "新增日曆",
+  "calendarsEditTitle": "編輯日曆",
+  "calendarsAddButton": "+ 新增日曆",
+  "calendarsNamePlaceholder": "日曆名稱（例如：進修、副業、旅遊）",
+  "calendarsDeleteButton": "刪除日曆",
+  "calendarsDeleteConfirmTitle": "確定刪除日曆？",
+  "calendarsDeleteConfirmBody": "「{name}」內的排程項目將自動移至其他日曆保留，不會遺失。",
+  "entryCalendarLabel": "所屬日曆",
+  "settingsCalendarsTitle": "日曆分類"
 }

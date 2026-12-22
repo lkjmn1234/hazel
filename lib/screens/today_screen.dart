@@ -4,10 +4,12 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n_helpers.dart';
+import '../models/schedule_calendar.dart';
 import '../services/local_storage_service.dart';
 import '../services/schedule_engine.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
+import '../widgets/calendar_filter_bar.dart';
 import '../widgets/create_entry_sheet.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/item_detail_sheet.dart';
@@ -189,6 +191,8 @@ class _TodayScreenState extends State<TodayScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      CalendarFilterBar(controller: widget.controller),
+                      const SizedBox(height: 10),
                       WeekStrip(
                         controller: widget.controller,
                         selectedDate: selected,
@@ -328,6 +332,9 @@ class _TodayScreenState extends State<TodayScreen> {
                               return _MemoCard(
                                 key: _keyFor(memoKeyId),
                                 entry: entry,
+                                calendar: widget.controller.calendarById(
+                                  entry.calendarId,
+                                ),
                                 isHighlighted: _highlightedKey == memoKeyId,
                                 onTap: () => showEntryDetailSheet(
                                   context,
@@ -476,6 +483,9 @@ class _TodayScreenState extends State<TodayScreen> {
                               return TimelineCard(
                                 key: _keyFor(taskKeyId),
                                 entry: entry,
+                                calendar: widget.controller.calendarById(
+                                  entry.calendarId,
+                                ),
                                 isHighlighted: _highlightedKey == taskKeyId,
                                 onTap: () => showEntryDetailSheet(
                                   context,
@@ -521,6 +531,7 @@ class _TodayScreenState extends State<TodayScreen> {
         TimelineCard(
           key: _keyFor(keyId),
           entry: entry,
+          calendar: widget.controller.calendarById(entry.calendarId),
           isHighlighted: _highlightedKey == keyId,
           onTap: () => showEntryDetailSheet(
             context,
@@ -883,11 +894,13 @@ class _MemoCard extends StatelessWidget {
     super.key,
     required this.entry,
     required this.onTap,
+    this.calendar,
     this.isHighlighted = false,
   });
 
   final TimelineEntry entry;
   final VoidCallback onTap;
+  final ScheduleCalendar? calendar;
   final bool isHighlighted;
 
   @override
@@ -946,6 +959,50 @@ class _MemoCard extends StatelessWidget {
                                 ),
                               ),
                             ),
+                            if (calendar != null) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: HazelTheme.tertiaryBg(context),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                        color: calendar!.colorTag.color,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 64,
+                                      ),
+                                      child: Text(
+                                        calendar!.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: HazelTheme.secondaryLabel(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                             if (!entry.isAllDay) ...[
                               const SizedBox(width: 6),
                               Text(

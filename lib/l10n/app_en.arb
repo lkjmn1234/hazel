@@ -366,5 +366,38 @@
       }
     }
   },
-  "todayTimedTasksNote": "Timed tasks appear in the timeline above. Tap “+ Add Task” to add an untimed task."
+  "todayTimedTasksNote": "Timed tasks appear in the timeline above. Tap “+ Add Task” to add an untimed task.",
+  "calendarsTitle": "Calendars",
+  "calendarsManageButton": "Manage",
+  "calendarsShowAll": "Show All",
+  "calendarsShowOnly": "Only",
+  "calendarsVisibleSummary": "{visible} of {total} shown",
+  "@calendarsVisibleSummary": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarsListHeader": "MY CALENDARS",
+  "calendarsListFooter": "Toggle any calendars on or off to choose which ones appear on Today and Calendar. Long-press a calendar chip to show only that one.",
+  "calendarsNewTitle": "New Calendar",
+  "calendarsEditTitle": "Edit Calendar",
+  "calendarsAddButton": "+ Add Calendar",
+  "calendarsNamePlaceholder": "Calendar name (e.g. Study, Side Project)",
+  "calendarsDeleteButton": "Delete Calendar",
+  "calendarsDeleteConfirmTitle": "Delete Calendar?",
+  "calendarsDeleteConfirmBody": "Items in “{name}” will be moved to another calendar so nothing is lost.",
+  "@calendarsDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "entryCalendarLabel": "Calendar",
+  "settingsCalendarsTitle": "Calendars"
 }

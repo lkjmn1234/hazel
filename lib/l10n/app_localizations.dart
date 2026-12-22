@@ -1320,6 +1320,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timed tasks appear in the timeline above. Tap “+ Add Task” to add an untimed task.'**
   String get todayTimedTasksNote;
+
+  /// No description provided for @calendarsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars'**
+  String get calendarsTitle;
+
+  /// No description provided for @calendarsManageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get calendarsManageButton;
+
+  /// No description provided for @calendarsShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show All'**
+  String get calendarsShowAll;
+
+  /// No description provided for @calendarsShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only'**
+  String get calendarsShowOnly;
+
+  /// No description provided for @calendarsVisibleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{visible} of {total} shown'**
+  String calendarsVisibleSummary(int visible, int total);
+
+  /// No description provided for @calendarsListHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'MY CALENDARS'**
+  String get calendarsListHeader;
+
+  /// No description provided for @calendarsListFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle any calendars on or off to choose which ones appear on Today and Calendar. Long-press a calendar chip to show only that one.'**
+  String get calendarsListFooter;
+
+  /// No description provided for @calendarsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Calendar'**
+  String get calendarsNewTitle;
+
+  /// No description provided for @calendarsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Calendar'**
+  String get calendarsEditTitle;
+
+  /// No description provided for @calendarsAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add Calendar'**
+  String get calendarsAddButton;
+
+  /// No description provided for @calendarsNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar name (e.g. Study, Side Project)'**
+  String get calendarsNamePlaceholder;
+
+  /// No description provided for @calendarsDeleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Calendar'**
+  String get calendarsDeleteButton;
+
+  /// No description provided for @calendarsDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Calendar?'**
+  String get calendarsDeleteConfirmTitle;
+
+  /// No description provided for @calendarsDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Items in “{name}” will be moved to another calendar so nothing is lost.'**
+  String calendarsDeleteConfirmBody(String name);
+
+  /// No description provided for @entryCalendarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get entryCalendarLabel;
+
+  /// No description provided for @settingsCalendarsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars'**
+  String get settingsCalendarsTitle;
 }
 
 class _AppLocalizationsDelegate

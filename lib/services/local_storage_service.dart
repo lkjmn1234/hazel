@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n_helpers.dart';
 import '../models/booking.dart';
 import '../models/routine.dart';
+import '../models/schedule_calendar.dart';
 import '../models/schedule_item.dart';
 import '../theme/hazel_theme.dart';
 import 'schedule_engine.dart';
@@ -75,6 +76,7 @@ class HazelSnapshot {
     required this.availability,
     required this.themeMode,
     required this.defaultReminder,
+    this.calendars = const <ScheduleCalendar>[],
     this.localeMode = HazelLocaleMode.system,
     this.lastClearBackup,
   });
@@ -82,6 +84,7 @@ class HazelSnapshot {
   final List<ScheduleItem> items;
   final List<Booking> bookings;
   final List<RoutineBlock> routines;
+  final List<ScheduleCalendar> calendars;
   final AvailabilitySettings availability;
   final HazelThemeMode themeMode;
   final ReminderLead defaultReminder;
@@ -90,10 +93,11 @@ class HazelSnapshot {
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
-      'version': 3,
+      'version': 4,
       'items': items.map((e) => e.toJson()).toList(),
       'bookings': bookings.map((e) => e.toJson()).toList(),
       'routines': routines.map((e) => e.toJson()).toList(),
+      'calendars': calendars.map((e) => e.toJson()).toList(),
       'availability': availability.toJson(),
       'themeMode': themeMode.name,
       'defaultReminder': defaultReminder.name,
@@ -103,6 +107,10 @@ class HazelSnapshot {
   }
 
   factory HazelSnapshot.fromJson(Map<String, dynamic> json) {
+    final localeMode = HazelLocaleMode.fromName(json['localeMode'] as String?);
+    final rawCalendars = (json['calendars'] as List<dynamic>? ?? [])
+        .map((e) => ScheduleCalendar.fromJson(e as Map<String, dynamic>))
+        .toList();
     return HazelSnapshot(
       items: (json['items'] as List<dynamic>? ?? [])
           .map((e) => ScheduleItem.fromJson(e as Map<String, dynamic>))
@@ -113,6 +121,11 @@ class HazelSnapshot {
       routines: (json['routines'] as List<dynamic>? ?? [])
           .map((e) => RoutineBlock.fromJson(e as Map<String, dynamic>))
           .toList(),
+      calendars: rawCalendars.isNotEmpty
+          ? rawCalendars
+          : ScheduleCalendar.defaults(
+              traditionalChinese: localeMode == HazelLocaleMode.zhHant,
+            ),
       availability: json['availability'] is Map<String, dynamic>
           ? AvailabilitySettings.fromJson(
               json['availability'] as Map<String, dynamic>,
@@ -122,7 +135,7 @@ class HazelSnapshot {
       defaultReminder: ReminderLead.fromName(
         json['defaultReminder'] as String?,
       ),
-      localeMode: HazelLocaleMode.fromName(json['localeMode'] as String?),
+      localeMode: localeMode,
       lastClearBackup: json['lastClearBackup'] is Map<String, dynamic>
           ? ScheduleBackup.fromJson(
               json['lastClearBackup'] as Map<String, dynamic>,
@@ -198,6 +211,7 @@ class LocalStorageService {
         category: 'Routine',
         notes: 'Review top 3 priorities and inbox triage',
         colorTag: HazelColorTag.hazel,
+        calendarId: ScheduleCalendar.defaultPersonalId,
         blocksBookings: true,
         completedDateKeys: [twoDaysAgoKey, yesterdayKey, todayKey],
       ),
@@ -210,6 +224,7 @@ class LocalStorageService {
         category: 'Memo',
         notes: 'No notifications · Protected from overlapping bookings',
         colorTag: HazelColorTag.indigo,
+        calendarId: ScheduleCalendar.defaultWorkId,
         blocksBookings: true,
         completedDateKeys: [twoDaysAgoKey, yesterdayKey],
       ),
@@ -222,6 +237,7 @@ class LocalStorageService {
         category: 'Wellness',
         notes: 'Step outside away from screens',
         colorTag: HazelColorTag.green,
+        calendarId: ScheduleCalendar.defaultHealthId,
         blocksBookings: true,
         completedDateKeys: [yesterdayKey],
       ),
@@ -234,6 +250,7 @@ class LocalStorageService {
         category: 'Routine',
         notes: 'Log progress & prep tomorrow’s time blocks',
         colorTag: HazelColorTag.orange,
+        calendarId: ScheduleCalendar.defaultPersonalId,
         blocksBookings: false,
         completedDateKeys: [yesterdayKey],
       ),
@@ -247,6 +264,7 @@ class LocalStorageService {
         category: 'Admin',
         notes: 'Review subscriptions, invoices, and monthly savings',
         colorTag: HazelColorTag.pink,
+        calendarId: ScheduleCalendar.defaultFamilyId,
         blocksBookings: false,
       ),
     ];
@@ -261,6 +279,7 @@ class LocalStorageService {
         location: 'FaceTime · Design Team',
         notes: 'Align on Q1 iOS release milestones.',
         colorTag: HazelColorTag.blue,
+        calendarId: ScheduleCalendar.defaultWorkId,
         reminder: ReminderLead.fifteenMin,
       ),
       ScheduleItem(
@@ -273,6 +292,7 @@ class LocalStorageService {
         blocksBookings: false,
         notes: 'Double-check iOS icons, TestFlight notes, and localized strings before upload.',
         colorTag: HazelColorTag.pink,
+        calendarId: ScheduleCalendar.defaultWorkId,
         reminder: ReminderLead.none,
       ),
       ScheduleItem(
@@ -283,6 +303,7 @@ class LocalStorageService {
         endTime: DateTime(today.year, today.month, today.day, 14, 0),
         notes: 'Attach revised sprint estimate.',
         colorTag: HazelColorTag.orange,
+        calendarId: ScheduleCalendar.defaultWorkId,
         blocksBookings: false,
       ),
       ScheduleItem(
@@ -292,6 +313,7 @@ class LocalStorageService {
         startTime: DateTime(today.year, today.month, today.day, 16, 45),
         endTime: DateTime(today.year, today.month, today.day, 17, 15),
         colorTag: HazelColorTag.green,
+        calendarId: ScheduleCalendar.defaultPersonalId,
         blocksBookings: false,
         completedDateKeys: [todayKey],
       ),
@@ -303,6 +325,7 @@ class LocalStorageService {
         endTime: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 12, 15),
         location: 'Blue Bottle Coffee',
         colorTag: HazelColorTag.hazel,
+        calendarId: ScheduleCalendar.defaultPersonalId,
       ),
       ScheduleItem(
         id: 'itm-dayafter-memo',
@@ -314,6 +337,7 @@ class LocalStorageService {
         blocksBookings: false,
         notes: 'Review upcoming bookings and outline next week’s priorities.',
         colorTag: HazelColorTag.indigo,
+        calendarId: ScheduleCalendar.defaultWorkId,
         recurrence: RecurrenceRule.weekly,
       ),
     ];
@@ -328,7 +352,8 @@ class LocalStorageService {
         endTime: DateTime(today.year, today.month, today.day, 15, 0),
         notes: 'Semi-annual cleaning · Arrive 10 minutes early.',
         status: BookingStatus.confirmed,
-        colorTag: HazelColorTag.pink,
+        colorTag: HazelColorTag.green,
+        calendarId: ScheduleCalendar.defaultHealthId,
       ),
       Booking(
         id: 'bk-2',
@@ -339,7 +364,8 @@ class LocalStorageService {
         endTime: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 15, 0),
         notes: 'Window seat requested.',
         status: BookingStatus.confirmed,
-        colorTag: HazelColorTag.teal,
+        colorTag: HazelColorTag.orange,
+        calendarId: ScheduleCalendar.defaultFamilyId,
       ),
       Booking(
         id: 'bk-3',
@@ -362,7 +388,8 @@ class LocalStorageService {
         ),
         notes: 'Trim + treatment.',
         status: BookingStatus.completed,
-        colorTag: HazelColorTag.purple,
+        colorTag: HazelColorTag.pink,
+        calendarId: ScheduleCalendar.defaultPersonalId,
       ),
     ];
 
@@ -370,6 +397,7 @@ class LocalStorageService {
       items: items,
       bookings: bookings,
       routines: routines,
+      calendars: ScheduleCalendar.defaults(),
       availability: const AvailabilitySettings(),
       themeMode: HazelThemeMode.system,
       defaultReminder: ReminderLead.fifteenMin,
@@ -395,6 +423,7 @@ class LocalStorageService {
         category: 'Routine',
         notes: '確認今日三項核心目標並整理收件匣',
         colorTag: HazelColorTag.hazel,
+        calendarId: ScheduleCalendar.defaultPersonalId,
         blocksBookings: true,
         completedDateKeys: [twoDaysAgoKey, yesterdayKey, todayKey],
       ),
@@ -407,6 +436,7 @@ class LocalStorageService {
         category: 'Memo',
         notes: '關閉通知 · 自動阻擋重疊預約',
         colorTag: HazelColorTag.indigo,
+        calendarId: ScheduleCalendar.defaultWorkId,
         blocksBookings: true,
         completedDateKeys: [twoDaysAgoKey, yesterdayKey],
       ),
@@ -419,6 +449,7 @@ class LocalStorageService {
         category: 'Wellness',
         notes: '離開螢幕放鬆充電',
         colorTag: HazelColorTag.green,
+        calendarId: ScheduleCalendar.defaultHealthId,
         blocksBookings: true,
         completedDateKeys: [yesterdayKey],
       ),
@@ -431,6 +462,7 @@ class LocalStorageService {
         category: 'Routine',
         notes: '記錄進度並預先安排明天專注區塊',
         colorTag: HazelColorTag.orange,
+        calendarId: ScheduleCalendar.defaultPersonalId,
         blocksBookings: false,
         completedDateKeys: [yesterdayKey],
       ),
@@ -444,6 +476,7 @@ class LocalStorageService {
         category: 'Admin',
         notes: '檢查固定帳單、訂閱項目與當月收支',
         colorTag: HazelColorTag.pink,
+        calendarId: ScheduleCalendar.defaultFamilyId,
         blocksBookings: false,
       ),
     ];
@@ -458,6 +491,7 @@ class LocalStorageService {
         location: 'FaceTime · 設計團隊',
         notes: '對齊第一季 iOS 上架里程碑。',
         colorTag: HazelColorTag.blue,
+        calendarId: ScheduleCalendar.defaultWorkId,
         reminder: ReminderLead.fifteenMin,
       ),
       ScheduleItem(
@@ -470,6 +504,7 @@ class LocalStorageService {
         blocksBookings: false,
         notes: '確認 iOS 圖示、TestFlight 測試說明與繁體介面是否齊全。',
         colorTag: HazelColorTag.pink,
+        calendarId: ScheduleCalendar.defaultWorkId,
         reminder: ReminderLead.none,
       ),
       ScheduleItem(
@@ -480,6 +515,7 @@ class LocalStorageService {
         endTime: DateTime(today.year, today.month, today.day, 14, 0),
         notes: '附上更新後的開發時程估價。',
         colorTag: HazelColorTag.orange,
+        calendarId: ScheduleCalendar.defaultWorkId,
         blocksBookings: false,
       ),
       ScheduleItem(
@@ -489,6 +525,7 @@ class LocalStorageService {
         startTime: DateTime(today.year, today.month, today.day, 16, 45),
         endTime: DateTime(today.year, today.month, today.day, 17, 15),
         colorTag: HazelColorTag.green,
+        calendarId: ScheduleCalendar.defaultPersonalId,
         blocksBookings: false,
         completedDateKeys: [todayKey],
       ),
@@ -500,6 +537,7 @@ class LocalStorageService {
         endTime: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 12, 15),
         location: '大安區咖啡館',
         colorTag: HazelColorTag.hazel,
+        calendarId: ScheduleCalendar.defaultPersonalId,
       ),
       ScheduleItem(
         id: 'itm-dayafter-memo',
@@ -511,6 +549,7 @@ class LocalStorageService {
         blocksBookings: false,
         notes: '檢視預約行程並整理下週待辦重點。',
         colorTag: HazelColorTag.indigo,
+        calendarId: ScheduleCalendar.defaultWorkId,
         recurrence: RecurrenceRule.weekly,
       ),
     ];
@@ -525,7 +564,8 @@ class LocalStorageService {
         endTime: DateTime(today.year, today.month, today.day, 15, 0),
         notes: '半年洗牙與檢查，提早 10 分鐘報到。',
         status: BookingStatus.confirmed,
-        colorTag: HazelColorTag.pink,
+        colorTag: HazelColorTag.green,
+        calendarId: ScheduleCalendar.defaultHealthId,
       ),
       Booking(
         id: 'bk-2',
@@ -536,7 +576,8 @@ class LocalStorageService {
         endTime: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 15, 0),
         notes: '已備註靠窗座位。',
         status: BookingStatus.confirmed,
-        colorTag: HazelColorTag.teal,
+        colorTag: HazelColorTag.orange,
+        calendarId: ScheduleCalendar.defaultFamilyId,
       ),
       Booking(
         id: 'bk-3',
@@ -559,7 +600,8 @@ class LocalStorageService {
         ),
         notes: '修剪瀏海與深層護髮。',
         status: BookingStatus.completed,
-        colorTag: HazelColorTag.purple,
+        colorTag: HazelColorTag.pink,
+        calendarId: ScheduleCalendar.defaultPersonalId,
       ),
     ];
 
@@ -567,6 +609,7 @@ class LocalStorageService {
       items: items,
       bookings: bookings,
       routines: routines,
+      calendars: ScheduleCalendar.defaults(traditionalChinese: true),
       availability: const AvailabilitySettings(),
       themeMode: HazelThemeMode.system,
       defaultReminder: ReminderLead.fifteenMin,

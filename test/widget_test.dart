@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hazel/main.dart';
 import 'package:hazel/services/local_storage_service.dart';
 import 'package:hazel/state/schedule_controller.dart';
+import 'package:hazel/widgets/calendar_filter_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -210,4 +211,83 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('固定時間區塊與日常'), findsOneWidget);
   });
+
+  testWidgets(
+    'Multi-calendar filter bar shows 1-2 selected calendars and manages custom calendars',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final controller = await buildTestController();
+      await tester.pumpWidget(HazelApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      final filterBar = find.byType(CalendarFilterBar);
+      expect(filterBar, findsOneWidget);
+
+      // Initially all calendars visible -> Work, Health, Family, Personal entries appear.
+      expect(find.text('Product Roadmap Sync'), findsOneWidget);
+      expect(find.text('Dentist Checkup'), findsOneWidget);
+      expect(find.text('Monthly Budget & Bills'), findsOneWidget);
+
+      // 1 tap on Work solos Work and hides Health & Family.
+      await tester.tap(
+        find.descendant(of: filterBar, matching: find.text('Work')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Product Roadmap Sync'), findsOneWidget);
+      expect(find.text('Dentist Checkup'), findsNothing);
+      expect(find.text('Monthly Budget & Bills'), findsNothing);
+
+      // 2nd tap on Health shows both Work + Health while still hiding Family.
+      final healthChip = find.descendant(
+        of: filterBar,
+        matching: find.text('Health'),
+      );
+      await tester.ensureVisible(healthChip);
+      await tester.pumpAndSettle();
+      await tester.tap(healthChip);
+      await tester.pumpAndSettle();
+      expect(find.text('Product Roadmap Sync'), findsOneWidget);
+      expect(find.text('Dentist Checkup'), findsOneWidget);
+      expect(find.text('Monthly Budget & Bills'), findsNothing);
+
+      // Switching to Calendar tab honors the same 2 visible calendars.
+      await tester.tap(find.text('Calendar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Product Roadmap Sync'), findsOneWidget);
+      expect(find.text('Dentist Checkup'), findsOneWidget);
+      expect(find.text('Monthly Budget & Bills'), findsNothing);
+
+      // Tap All in Calendar's filter bar to restore all calendars.
+      final calFilterBar = find.byType(CalendarFilterBar).last;
+      final allChip = find.descendant(
+        of: calFilterBar,
+        matching: find.text('All'),
+      );
+      await tester.ensureVisible(allChip);
+      await tester.pumpAndSettle();
+      await tester.tap(allChip);
+      await tester.pumpAndSettle();
+      expect(find.text('Monthly Budget & Bills'), findsOneWidget);
+
+      // Open Calendars Manager sheet and create a custom calendar.
+      await tester.tap(find.byIcon(CupertinoIcons.slider_horizontal_3).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Calendars'), findsOneWidget);
+      await tester.tap(find.text('+ Add Calendar'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(CupertinoTextField).first,
+        'Side Hustle',
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Side Hustle'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+    },
+  );
 }

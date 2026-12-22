@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n_helpers.dart';
 import '../models/routine.dart';
+import '../models/schedule_calendar.dart';
 import '../services/schedule_engine.dart';
 import '../state/schedule_controller.dart';
 import '../theme/hazel_theme.dart';
@@ -34,6 +35,7 @@ class RoutinesScreen extends StatelessWidget {
       existing?.monthDays ?? [DateTime.now().day],
     );
     var colorTag = existing?.colorTag ?? HazelColorTag.indigo;
+    var calendarId = existing?.calendarId ?? controller.defaultCalendarId;
     var blocksBookings = existing?.blocksBookings ?? true;
 
     const categories = ['Memo', 'Routine', 'Wellness', 'Admin'];
@@ -77,6 +79,7 @@ class RoutinesScreen extends StatelessWidget {
                       category: category,
                       notes: notesCtrl.text.trim(),
                       colorTag: colorTag,
+                      calendarId: calendarId,
                       isEnabled: existing?.isEnabled ?? true,
                       blocksBookings: blocksBookings,
                       completedDateKeys:
@@ -412,6 +415,68 @@ class RoutinesScreen extends StatelessWidget {
                               setModalState(() => blocksBookings = val),
                         ),
                       ),
+                      Builder(
+                        builder: (tileContext) {
+                          final cal = controller.calendarById(calendarId);
+                          return CupertinoListTile(
+                            title: Text(l10n.entryCalendarLabel),
+                            additionalInfo: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: cal.colorTag.color,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 140,
+                                  ),
+                                  child: Text(
+                                    cal.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            trailing: const CupertinoListTileChevron(),
+                            onTap: () => showCupertinoModalPopup<void>(
+                              context: tileContext,
+                              builder: (popupContext) => CupertinoActionSheet(
+                                title: Text(l10n.entryCalendarLabel),
+                                actions: controller.calendars
+                                    .map(
+                                      (option) => CupertinoActionSheetAction(
+                                        onPressed: () {
+                                          setModalState(() {
+                                            calendarId = option.id;
+                                            if (existing == null) {
+                                              colorTag = option.colorTag;
+                                            }
+                                          });
+                                          Navigator.of(popupContext).pop();
+                                        },
+                                        child: Text(option.name),
+                                      ),
+                                    )
+                                    .toList(),
+                                cancelButton: CupertinoActionSheetAction(
+                                  isDefaultAction: true,
+                                  onPressed: () =>
+                                      Navigator.of(popupContext).pop(),
+                                  child: Text(l10n.actionCancel),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -607,6 +672,9 @@ class RoutinesScreen extends StatelessWidget {
                           final doneToday = routine.isCompletedOn(todayKey);
                           return _RoutineCard(
                             routine: routine,
+                            calendar: controller.calendarById(
+                              routine.calendarId,
+                            ),
                             streak: streak,
                             doneToday: doneToday,
                             onTap: () =>
@@ -682,9 +750,11 @@ class _RoutineCard extends StatelessWidget {
     required this.onTap,
     required this.onToggleEnabled,
     required this.onToggleTodayDone,
+    this.calendar,
   });
 
   final RoutineBlock routine;
+  final ScheduleCalendar? calendar;
   final int streak;
   final bool doneToday;
   final VoidCallback onTap;
@@ -841,8 +911,47 @@ class _RoutineCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: routine.blocksBookings
-                        ? Row(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (calendar != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: HazelTheme.tertiaryBg(context),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: calendar!.colorTag.color,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  calendar!.name,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: HazelTheme.secondaryLabel(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (routine.blocksBookings)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
                                 CupertinoIcons.lock_shield_fill,
@@ -864,7 +973,8 @@ class _RoutineCard extends StatelessWidget {
                               ),
                             ],
                           )
-                        : Text(
+                        else
+                          Text(
                             l10n.routineCategoryLabel(routine.category),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -873,6 +983,8 @@ class _RoutineCard extends StatelessWidget {
                               color: HazelTheme.secondaryLabel(context),
                             ),
                           ),
+                      ],
+                    ),
                   ),
                   const SizedBox(width: 8),
                   CupertinoButton(

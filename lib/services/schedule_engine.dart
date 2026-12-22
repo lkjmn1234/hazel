@@ -1,5 +1,6 @@
 import '../models/booking.dart';
 import '../models/routine.dart';
+import '../models/schedule_calendar.dart';
 import '../models/schedule_item.dart';
 import '../theme/hazel_theme.dart';
 
@@ -26,6 +27,7 @@ class TimelineEntry {
     required this.endTime,
     required this.colorTag,
     required this.dateKey,
+    this.calendarId = ScheduleCalendar.defaultPersonalId,
     this.isAllDay = false,
     this.isCompleted = false,
     this.blocksBookings = true,
@@ -43,6 +45,7 @@ class TimelineEntry {
   final DateTime endTime;
   final HazelColorTag colorTag;
   final String dateKey;
+  final String calendarId;
   final bool isAllDay;
   final bool isCompleted;
   final bool blocksBookings;
@@ -149,17 +152,24 @@ class ScheduleEngine {
   }
 
   /// Builds the unified chronological list of [TimelineEntry] items for [day].
+  /// When [visibleCalendarIds] is provided, only entries belonging to one of
+  /// those calendar IDs are included.
   static List<TimelineEntry> entriesForDate({
     required DateTime day,
     required List<ScheduleItem> items,
     required List<Booking> bookings,
     required List<RoutineBlock> routines,
     bool includeCancelledBookings = false,
+    Set<String>? visibleCalendarIds,
   }) {
     final key = dateKey(day);
     final entries = <TimelineEntry>[];
 
+    bool isVisible(String calId) =>
+        visibleCalendarIds == null || visibleCalendarIds.contains(calId);
+
     for (final item in items) {
+      if (!isVisible(item.calendarId)) continue;
       if (!itemOccursOnDate(item, day)) continue;
       final projected = projectItemToDate(item, day);
       final source = switch (item.kind) {
@@ -184,6 +194,7 @@ class ScheduleEngine {
           endTime: projected.end,
           colorTag: item.colorTag,
           dateKey: key,
+          calendarId: item.calendarId,
           isAllDay: item.isAllDay,
           isCompleted: item.isCompletedOn(key),
           blocksBookings: item.blocksBookings,
@@ -193,6 +204,7 @@ class ScheduleEngine {
     }
 
     for (final routine in routines) {
+      if (!isVisible(routine.calendarId)) continue;
       if (!routine.occursOn(day)) continue;
       final start = DateTime(
         day.year,
@@ -214,6 +226,7 @@ class ScheduleEngine {
           endTime: end,
           colorTag: routine.colorTag,
           dateKey: key,
+          calendarId: routine.calendarId,
           isCompleted: routine.isCompletedOn(key),
           blocksBookings: routine.blocksBookings,
           statusBadge: routine.blocksBookings ? 'Protected' : null,
@@ -223,6 +236,7 @@ class ScheduleEngine {
     }
 
     for (final booking in bookings) {
+      if (!isVisible(booking.calendarId)) continue;
       if (!isSameDay(booking.startTime, day)) continue;
       if (!includeCancelledBookings &&
           booking.status == BookingStatus.cancelled) {
@@ -243,6 +257,7 @@ class ScheduleEngine {
           endTime: booking.endTime,
           colorTag: booking.colorTag,
           dateKey: key,
+          calendarId: booking.calendarId,
           isCompleted: booking.status == BookingStatus.completed,
           blocksBookings: booking.status.occupiesCalendar,
           statusBadge: booking.status.label,
@@ -267,12 +282,14 @@ class ScheduleEngine {
     required List<ScheduleItem> items,
     required List<Booking> bookings,
     required List<RoutineBlock> routines,
+    Set<String>? visibleCalendarIds,
   }) {
     final entries = entriesForDate(
       day: day,
       items: items,
       bookings: bookings,
       routines: routines,
+      visibleCalendarIds: visibleCalendarIds,
     );
     var memosCount = 0;
     var tasksTotal = 0;
